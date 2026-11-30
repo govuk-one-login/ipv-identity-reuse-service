@@ -63,6 +63,14 @@ const uploadResources = async (bucket: string) => {
   const frontendUiAnalyticsPath = require.resolve("@govuk-one-login/frontend-analytics");
   promises.push(uploadResource(client, bucket, "frontend-analytics.js", frontendUiAnalyticsPath, "text/javascript"));
 
+  // Upload device intelligence
+  const frontendDeviceIntelligencePath = require
+    .resolve("@govuk-one-login/frontend-device-intelligence")
+    .replace(/build\/.*/, "build/iife/index.js");
+  promises.push(
+    uploadResource(client, bucket, "frontend-device-intelligence.js", frontendDeviceIntelligencePath, "text/javascript")
+  );
+
   await Promise.all(promises);
 };
 

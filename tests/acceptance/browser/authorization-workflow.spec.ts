@@ -146,6 +146,7 @@ test.describe("Authorization workflow", () => {
   });
 
   test("takes the user, with a valid identity, from orchestration to the confirm your details page and back the stub", async ({
+    context,
     page,
     orchestrationStub,
     confirmDetails,
@@ -159,6 +160,10 @@ test.describe("Authorization workflow", () => {
     await expect(confirmDetails.dateOfBirthValue).toHaveText("8 July 1965");
     await expect(confirmDetails.addressValue).toContainText("8, HADLEY ROAD");
     await expect(confirmDetails.signOutLink).toBeVisible();
+
+    const cookies = await context.cookies();
+    const found = cookies.some((cookie) => cookie.name === "di-device-intelligence");
+    await expect(found).toBeTruthy();
 
     await confirmDetails.continue();
     await expect(identityResponse.heading).toBeVisible();
@@ -405,6 +410,7 @@ test.describe("Authorization workflow", () => {
   });
 
   test("user with a valid identity goes to confirm details page, clicks update details and is successfully redirected", async ({
+    context,
     page,
     orchestrationStub,
     confirmDetails,
@@ -421,6 +427,10 @@ test.describe("Authorization workflow", () => {
         new URL(request.url()).pathname === ConfirmDetailsPage.path &&
         (request.postData() ?? "").includes("action=update-details")
     );
+
+    const cookies = await context.cookies();
+    const found = cookies.some((cookie) => cookie.name === "di-device-intelligence");
+    await expect(found).toBeTruthy();
 
     await confirmDetails.updateDetails();
     await updateSubmit;
