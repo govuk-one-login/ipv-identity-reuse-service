@@ -31,7 +31,6 @@ export const handler: RequestHandler = (request, response) => {
     .status(pageInformation?.status || 500)
     .render(mainPageTemplate, {
       contentId: pageInformation?.contentId ?? ContentIds.ErrorUnrecoverable,
-      translations: translations,
       basePageTemplate,
       ga4ContainerId: process.env.GOOGLE_ANALYTICS_4_GTM_CONTAINER_ID ?? "",
       page: pageInformation?.translationIndex ?? "unrecoverable",

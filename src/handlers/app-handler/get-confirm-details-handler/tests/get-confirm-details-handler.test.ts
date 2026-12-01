@@ -2,7 +2,6 @@ import { KENNETH_DECERQUERIA_ADDRESS } from "@govuk-one-login/ipv-trust-and-reus
 import { KENNETH_DECERQUEIRA_BIRTH_DATE } from "@govuk-one-login/ipv-trust-and-reuse-test-credentials/birthdates";
 import { KENNETH_DECERQUEIRA } from "@govuk-one-login/ipv-trust-and-reuse-test-credentials/names";
 import { afterEach, beforeEach, describe, expect, it, vi, vitest } from "vitest";
-import translations from "../../../../../locales/en/translation.json" with { type: "json" };
 import { EVCSIdentityResponse } from "../../../../api/evcs-api.js";
 import { getSessionDetails, updateSessionData } from "../../../../api/oauth-internal-api.js";
 import { getConfiguration } from "../../../../configuration/configuration.js";
@@ -175,7 +174,6 @@ it("should store the calculated vot and identity hash in the session and render 
       addressDetailHtml: "10 Downing Street<br>London<br>SW1A 2AA",
     },
     currentUrl: new URL("https://example.com/info"),
-    translations,
   });
 });
 
@@ -214,7 +212,6 @@ describe("handler record validation", () => {
         dateOfBirth: "1990-01-15",
         addressDetailHtml: "10 Downing Street<br>London<br>SW1A 2AA",
       },
-      translations,
       csrfToken: undefined,
       currentUrl: new URL("https://example.com/info"),
     });
@@ -389,7 +386,6 @@ describe("reuse decision", () => {
       currentUrl: new URL("https://example.com/info"),
       ga4ContainerId: "1234",
       isPageDataSensitive: true,
-      translations,
       userDetails: {
         name: "Jane Doe",
         dateOfBirth: "1990-01-15",

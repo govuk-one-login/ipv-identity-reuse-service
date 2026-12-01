@@ -1,4 +1,3 @@
-import translations from "../../../../locales/en/translation.json" with { type: "json" };
 import {
   redirectToErrorPageExpress,
   redirectToOauthCallBackExpress,
@@ -108,7 +107,6 @@ export const handler: RequestHandler = async (request, response) => {
       currentUrl: new URL(`${request.protocol}://${request.get("host")}${request.originalUrl}`),
       ga4ContainerId: process.env.GOOGLE_ANALYTICS_4_GTM_CONTAINER_ID ?? "",
       isPageDataSensitive: true,
-      translations,
       userDetails,
     });
   } catch (error) {

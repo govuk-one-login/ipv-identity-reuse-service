@@ -1,5 +1,6 @@
 {% from "@govuk-one-login/frontend-ui/build/components/phase-banner/macro.njk" import frontendUiPhaseBanner %}
 {% from "@govuk-one-login/frontend-ui/build/components/cookie-banner/macro.njk" import frontendUiCookieBanner %}
+{% from "@govuk-one-login/frontend-ui/build/components/footer/macro.njk" import frontendUiFooter %}
 
 {% set assetPath = assetPath | default('./assets', true) %}
 {% set baseRoot = baseRoot | default('.', true) %}
@@ -54,6 +55,12 @@
         contactUrl: 'https://signin.account.gov.uk/contact-us',
         noAppend: false
     }) }}
+{% endblock %}
+
+{% block footer %}
+  {{ frontendUiFooter({
+    translations: translations.footer
+  }) }}
 {% endblock %}
 
 {% block bodyEnd %}
