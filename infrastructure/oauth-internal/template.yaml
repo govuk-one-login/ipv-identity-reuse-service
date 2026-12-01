@@ -157,9 +157,9 @@ Mappings:
       DynatraceLayerArn: "arn:aws:lambda:eu-west-2:216552277552:layer:Dynatrace_OneAgent_1_329_73_20260123-140641_with_collector_nodejs_arm:1"
       DynatraceSecretArn: "arn:aws:secretsmanager:eu-west-2:216552277552:secret:DynatraceProductionVariables" # pragma: allowlist secret
       LogGroupRetentionInDays: 90
-      OrchestrationIssuer: "orchestrator"
-      OrchestrationJwksEndpoint: "https://orch.reuse.stubs.account.gov.uk/.well-known/jwks.json"
-      OrchestrationRedirectURI: "https://orch.reuse.stubs.account.gov.uk"
+      OrchestrationIssuer: "authOrchestrator"
+      OrchestrationJwksEndpoint: "https://oidc.staging.account.gov.uk/.well-known/sis-jwks.json"
+      OrchestrationRedirectURI: "https://oidc.staging.account.gov.uk/sis-callback"
       OrchestrationStubIssuer: "orchestrator-stub"
       OrchestrationStubJwksEndpoint: "https://orch.reuse.stubs.account.gov.uk/.well-known/jwks.json"
       OrchestrationStubRedirectURI: "https://orch.reuse.stubs.account.gov.uk"
@@ -232,6 +232,9 @@ Conditions:
   UseVpc:
     Fn::Not:
       - Fn::Equals: [!Ref VpcStackName, "none"]
+
+  IsStaging:
+    Fn::Equals: [ !Ref Environment, "staging"]
 
 Resources:
   OAuthCommon:
@@ -405,6 +408,52 @@ Resources:
       Name: !Sub "/${OAuthCommon.Outputs.StackName}/AccessTokenIndexWithEventDataIpvIndexName"
       Type: String
       Value: !Ref AccessTokenIndexWithEventDataIpvIndexName
+
+  OrchestrationAuthenticationAlgParameter:
+    Type: AWS::SSM::Parameter
+    Condition: IsStaging
+    Properties:
+      Name: !Sub "/${OAuthCommon.Outputs.StackName}/clients/authOrchestrator/jwtAuthentication/authenticationAlg"
+      Type: String
+      Value: ES256
+
+  OrchestrationAudienceParameter:
+    Type: AWS::SSM::Parameter
+    Condition: IsStaging
+    Properties:
+      Name: !Sub "/${OAuthCommon.Outputs.StackName}/clients/authOrchestrator/jwtAuthentication/audience"
+      Type: String
+      Value: !FindInMap [ EnvironmentMap, !Ref Environment, SISAudience ]
+
+  OrchestrationIssuerParameter:
+    Type: AWS::SSM::Parameter
+    Condition: IsStaging
+    Properties:
+      Name: !Sub "/${OAuthCommon.Outputs.StackName}/clients/authOrchestrator/jwtAuthentication/issuer"
+      Type: String
+      Value: !FindInMap [ EnvironmentMap, !Ref "Environment", OrchestrationIssuer ]
+
+  OrchestrationRedirectURIParameter:
+    Type: AWS::SSM::Parameter
+    Condition: IsStaging
+    Properties:
+      Name: !Sub "/${OAuthCommon.Outputs.StackName}/clients/authOrchestrator/jwtAuthentication/redirectUri"
+      Type: String
+      Value: !If
+        - IsOrchestrationRedirectURIOverridden
+        - !Ref OrchestrationRedirectURIOverride
+        - !FindInMap [ EnvironmentMap, !Ref Environment, OrchestrationRedirectURI ]
+
+  OrchestrationJwksEndpointParameter:
+    Type: AWS::SSM::Parameter
+    Condition: IsStaging
+    Properties:
+      Name: !Sub "/${OAuthCommon.Outputs.StackName}/clients/authOrchestrator/jwtAuthentication/jwksEndpoint"
+      Type: String
+      Value: !If
+        - IsOrchestrationJwksEndpointOverridden
+        - !Ref OrchestrationJwksEndpointOverride
+        - !FindInMap [ EnvironmentMap, !Ref Environment, OrchestrationJwksEndpoint ]
 
   OrchestrationStubAuthenticationAlgParameter:
     Type: AWS::SSM::Parameter
