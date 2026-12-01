@@ -558,7 +558,7 @@ Resources:
     Type: AWS::Serverless::Api
     Condition: IsNotProduction
     Properties:
-      # checkov:skip=CKV_AWS_120: API Gateway caching not enabled
+      # checkov:skip=CKV_AWS_120: Disables API Gateway caching. Responses are sensitive and must not be cached
       Name: !Sub "${AWS::StackName}-PublicApi"
       AlwaysDeploy: true
       OpenApiVersion: 3.0.3
@@ -1046,7 +1046,6 @@ Resources:
     Type: AWS::Serverless::Api
     Condition: IsDev
     Properties:
-      # checkov:skip=CKV_AWS_120: API Gateway caching not enabled
       Name: !Sub "${AWS::StackName}-PrivateApiDev"
       AlwaysDeploy: true
       OpenApiVersion: 3.0.3
@@ -1102,7 +1101,6 @@ Resources:
       EndpointConfiguration:
         Type: REGIONAL
       Tags:
-        CheckovRulesToSkip: CKV_AWS_120
         Product: !Ref ProductTagValue
         System: !Ref SystemTagValue
         Environment: !Ref Environment
@@ -1539,9 +1537,7 @@ Resources:
   ######################################
   InboundTxmaQueueMessageHandler:
     Type: AWS::Serverless::Function
-    # checkov:skip=CKV_AWS_115: We do not have enough data to allocate the concurrent execution allowance per function.
-    # checkov:skip=CKV_AWS_116: DLQs are not used for synchronous invocations.
-    # checkov:skip=CKV_AWS_173: Check encryption settings for Lambda environmental variable
+    # checkov:skip=CKV_AWS_116: DLQs are not used for synchronous invocations. Failures go to source queue's redrive policy
     DependsOn: InboundTxmaQueueMessageHandlerPolicy
     Properties:
       FunctionName: !Sub "${AWS::StackName}-InboundTxmaQueueMessageHandler"
@@ -1549,6 +1545,7 @@ Resources:
       Handler: inbound-txma-queue-message-handler.handler
       Role: !GetAtt InboundTxmaQueueMessageHandlerRole.Arn
       AutoPublishCodeSha256: !Ref CommitSha
+      KmsKeyArn: !GetAtt LambdaEnvironmentVariableEncryptionKey.Arn
       Environment:
         Variables:
           POWERTOOLS_SERVICE_NAME: "MessagesReceived"
@@ -1561,6 +1558,7 @@ Resources:
             Fn::ImportValue: !Sub "${SharedStackName}-AuditEventQueueUrl"
           COMPONENT_ID: !Ref ComponentId
       Tags:
+        InboundTxmaQueueMessageHandler: CKV_116
         Product: !Ref ProductTagValue
         System: !Ref SystemTagValue
         Environment: !Ref Environment
@@ -1713,7 +1711,6 @@ Resources:
     Condition: IsDev
     Type: AWS::Serverless::Api
     Properties:
-      # checkov:skip=CKV_AWS_120: API Gateway caching not enabled
       Name: !Sub "${AWS::StackName}-DevPrivateRestApi"
       AlwaysDeploy: true
       OpenApiVersion: 3.0.3
@@ -1763,7 +1760,6 @@ Resources:
         Type: REGIONAL
       DisableExecuteApiEndpoint: false
       Tags:
-        CheckovRulesToSkip: CKV_AWS_120
         Product: !Ref ProductTagValue
         System: !Ref SystemTagValue
         Environment: !Ref Environment
