@@ -152,6 +152,7 @@ Mappings:
       UseCanary: false
       DynatraceNodeLayerArn: ""
       LogGroupRetentionInDays: 30
+      SignOutLink: "https://oidc.dev.account.gov.uk/logout"
     "dev":
       TxmaAccountId: "275907361037"
       DynatraceSecretArn: "arn:aws:secretsmanager:eu-west-2:216552277552:secret:DynatraceNonProductionVariables"
@@ -167,6 +168,7 @@ Mappings:
       UseCanary: false
       DynatraceNodeLayerArn: "arn:aws:lambda:eu-west-2:216552277552:layer:Dynatrace_OneAgent_1_329_73_20260123-140641_with_collector_nodejs_arm:1"
       LogGroupRetentionInDays: 30
+      SignOutLink: "https://oidc.dev.account.gov.uk/logout"
     "build":
       TxmaAccountId: "779873699903"
       DynatraceSecretArn: "arn:aws:secretsmanager:eu-west-2:216552277552:secret:DynatraceNonProductionVariables"
@@ -182,6 +184,7 @@ Mappings:
       UseCanary: false
       DynatraceNodeLayerArn: "arn:aws:lambda:eu-west-2:216552277552:layer:Dynatrace_OneAgent_1_329_73_20260123-140641_with_collector_nodejs_arm:1"
       LogGroupRetentionInDays: 30
+      SignOutLink: "https://oidc.build.account.gov.uk/logout"
     "staging":
       TxmaAccountId: "178023842775"
       DynatraceSecretArn: "arn:aws:secretsmanager:eu-west-2:216552277552:secret:DynatraceNonProductionVariables"
@@ -197,6 +200,7 @@ Mappings:
       UseCanary: true
       DynatraceNodeLayerArn: "arn:aws:lambda:eu-west-2:216552277552:layer:Dynatrace_OneAgent_1_329_73_20260123-140641_with_collector_nodejs_arm:1"
       LogGroupRetentionInDays: 90
+      SignOutLink: "https://oidc.staging.account.gov.uk/logout"
     "integration":
       TxmaAccountId: "729485541398"
       DynatraceSecretArn: "arn:aws:secretsmanager:eu-west-2:216552277552:secret:DynatraceNonProductionVariables"
@@ -212,6 +216,7 @@ Mappings:
       UseCanary: true
       DynatraceNodeLayerArn: "arn:aws:lambda:eu-west-2:216552277552:layer:Dynatrace_OneAgent_1_329_73_20260123-140641_with_collector_nodejs_arm:1"
       LogGroupRetentionInDays: 90
+      SignOutLink: "https://oidc.integration.account.gov.uk/logout"
     "production":
       TxmaAccountId: "451773080033"
       DynatraceSecretArn: "arn:aws:secretsmanager:eu-west-2:216552277552:secret:DynatraceProductionVariables"
@@ -227,6 +232,7 @@ Mappings:
       UseCanary: true
       DynatraceNodeLayerArn: "arn:aws:lambda:eu-west-2:216552277552:layer:Dynatrace_OneAgent_1_329_73_20260123-140641_with_collector_nodejs_arm:1"
       LogGroupRetentionInDays: 180
+      SignOutLink: "https://oidc.account.gov.uk/logout"
 
 Conditions:
   UseCodeSigning:
@@ -800,6 +806,7 @@ Resources:
             Fn::ImportValue: !Sub "${OauthInternalStackName}-PrivateApi"
           SESSION_COOKIE_SECRET_ARN: !Ref SessionCookieSecret
           SESSION_TIMEOUT_MS: !Ref ApiTimeoutMilliseconds
+          SIGN_OUT_LINK: !FindInMap [EnvironmentMap, !Ref Environment, SignOutLink]
           SQS_AUDIT_EVENT_QUEUE_URL:
             Fn::ImportValue: !Sub "${SharedStackName}-AuditEventQueueUrl"
           GOOGLE_ANALYTICS_4_GTM_CONTAINER_ID: !GetAtt GoogleAnalyticsContainerIdParameter.Value

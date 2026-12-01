@@ -76,6 +76,7 @@ beforeEach(() => {
   vi.stubEnv("DOMAIN_NAME", "test-domain");
   vi.stubEnv("PUBLIC_API", "example-api.com");
   vi.stubEnv("GOOGLE_ANALYTICS_4_GTM_CONTAINER_ID", "1234");
+  vi.stubEnv("SIGN_OUT_LINK", "test-signed-out-link.com");
   vi.mocked(extractUserDetails).mockReturnValue({
     name: "Jane Doe",
     dateOfBirth: "1990-01-15",
@@ -174,6 +175,7 @@ it("should store the calculated vot and identity hash in the session and render 
       addressDetailHtml: "10 Downing Street<br>London<br>SW1A 2AA",
     },
     currentUrl: new URL("https://example.com/info"),
+    signOutLink: "test-signed-out-link.com",
   });
 });
 
@@ -214,6 +216,7 @@ describe("handler record validation", () => {
       },
       csrfToken: undefined,
       currentUrl: new URL("https://example.com/info"),
+      signOutLink: "test-signed-out-link.com",
     });
   });
 
@@ -391,6 +394,7 @@ describe("reuse decision", () => {
         dateOfBirth: "1990-01-15",
         addressDetailHtml: "10 Downing Street<br>London<br>SW1A 2AA",
       },
+      signOutLink: "test-signed-out-link.com",
     });
   });
 });

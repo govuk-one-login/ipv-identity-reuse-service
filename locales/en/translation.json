@@ -1,4 +1,9 @@
 {
+  "header": {
+    "ariaLabel": "Navigation menu",
+    "signOut": "Sign out",
+    "signOutAriaLabel": "Sign out of your account"
+  },
   "pages": {
     "confirmDetails": {
       "content": {

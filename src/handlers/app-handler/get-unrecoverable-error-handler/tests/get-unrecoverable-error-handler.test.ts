@@ -8,6 +8,7 @@ const BASE_PATH_REGEX = /base.njk$/;
 
 beforeEach(() => {
   vi.stubEnv("GOOGLE_ANALYTICS_4_GTM_CONTAINER_ID", "1234");
+  vi.stubEnv("SIGN_OUT_LINK", "test-signed-out-link.com");
 });
 
 it.each([
@@ -31,6 +32,7 @@ it.each([
     contentId,
     ga4ContainerId: "1234",
     page,
+    signOutLink: "test-signed-out-link.com",
   });
 });
 
@@ -50,5 +52,6 @@ it("should default to unrecoverable if the path is not recognised", () => {
     contentId: ContentIds.ErrorUnrecoverable,
     ga4ContainerId: "1234",
     page: "unrecoverable",
+    signOutLink: "test-signed-out-link.com",
   });
 });

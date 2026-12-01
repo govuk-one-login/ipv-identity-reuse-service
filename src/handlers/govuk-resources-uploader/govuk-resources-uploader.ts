@@ -55,6 +55,10 @@ const uploadResources = async (bucket: string) => {
   const frontendUiBundlePath = frontendUiCjsPath.replace("/cjs/", "/esm/").replace(".cjs", ".js");
   promises.push(uploadResource(client, bucket, "frontend-ui.js", frontendUiBundlePath, "text/javascript"));
 
+  // Upload frontend-ui stylesheet
+  const frontendUiCssPath = path.join(path.dirname(frontendUiCjsPath), "../../all.css");
+  promises.push(uploadResource(client, bucket, "frontend-ui.css", frontendUiCssPath, "text/css"));
+
   // Upload analytics
   const frontendUiAnalyticsPath = require.resolve("@govuk-one-login/frontend-analytics");
   promises.push(uploadResource(client, bucket, "frontend-analytics.js", frontendUiAnalyticsPath, "text/javascript"));

@@ -34,5 +34,6 @@ export const handler: RequestHandler = (request, response) => {
       basePageTemplate,
       ga4ContainerId: process.env.GOOGLE_ANALYTICS_4_GTM_CONTAINER_ID ?? "",
       page: pageInformation?.translationIndex ?? "unrecoverable",
+      signOutLink: process.env.SIGN_OUT_LINK ?? "",
     });
 };
