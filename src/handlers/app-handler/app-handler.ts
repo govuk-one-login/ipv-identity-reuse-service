@@ -18,6 +18,8 @@ import { sessionMiddleware } from "./middlewares/session-middleware.js";
 import { requireSecureSessionCookie } from "./middlewares/session-cookie-middleware.js";
 import { getSessionCookieSecret } from "../../configuration/configuration.js";
 import * as frontendUi from "@govuk-one-login/frontend-ui";
+import { frontendUiTranslationEn } from "@govuk-one-login/frontend-ui";
+import translations from "../../../locales/en/translation.json" with { type: "json" };
 
 const sessionCookieSecret = await getSessionCookieSecret();
 
@@ -36,6 +38,8 @@ const app = express()
   .get("/error/:error", csrfSynchronisedProtection, getUnrecoverableHandler)
   .get("/oauth2/authorize", getAuthorizeHandler)
   .get("/oauth2/callback", requireSecureSessionCookie, getCallbackHandler);
+
+app.locals.translations = { ...frontendUiTranslationEn, ...translations };
 
 // Configure nunjucks
 const govukFrontendDistribution = path.join(path.dirname(require.resolve("govuk-frontend/package.json")), "dist");

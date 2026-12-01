@@ -1,7 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { handler } from "../get-unrecoverable-error-handler.js";
 import { createExpressRequest } from "../../tests/test-utilities.js";
-import translations from "../../../../../locales/en/translation.json" with { type: "json" };
 import { ContentIds } from "../../analytics.js";
 
 const INDEX_PATH_REGEX = /get-unrecoverable-error-page.njk$/;
@@ -32,7 +31,6 @@ it.each([
     contentId,
     ga4ContainerId: "1234",
     page,
-    translations,
   });
 });
 
@@ -52,6 +50,5 @@ it("should default to unrecoverable if the path is not recognised", () => {
     contentId: ContentIds.ErrorUnrecoverable,
     ga4ContainerId: "1234",
     page: "unrecoverable",
-    translations,
   });
 });
