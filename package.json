@@ -43,7 +43,7 @@
     "@aws-sdk/client-ssm": "3.1179.0",
     "@cucumber/cucumber": "13.3.0",
     "@cucumber/pretty-formatter": "4.3.0",
-    "@govuk-one-login/ipv-trust-and-reuse-eslint-rules": "1.0.5",
+    "@govuk-one-login/ipv-trust-and-reuse-eslint-rules": "1.0.19",
     "@govuk-one-login/ipv-trust-and-reuse-test-credentials": "1.0.4",
     "@pact-foundation/pact": "17.1.2",
     "@playwright/test": "1.65.0",
