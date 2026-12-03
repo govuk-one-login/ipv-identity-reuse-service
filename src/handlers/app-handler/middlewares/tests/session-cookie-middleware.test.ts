@@ -1,56 +1,66 @@
-import { afterEach, describe, expect, it, vitest } from "vitest";
-import { requireSecureSessionCookie } from "../session-cookie-middleware.js";
-import { redirectToBadRequestExpress, redirectToSessionExpiredPageExpress } from "../../../../api/sis-api.js";
+import { describe, it, expect, vi } from "vitest";
+import { sessionIdMiddleware } from "../session-middleware.js";
 import { createExpressRequest } from "../../tests/test-utilities.js";
+import { getSessionDetails } from "../../../../api/oauth-internal-api.js";
+import logger from "../../../../utilities/logger.js";
 
-vitest.mock("../../../../api/sis-api.js");
-vitest.mock("../../../../utilities/logger.js");
+vi.mock("../../../../api/oauth-internal-api.js");
+vi.mock("../../../../utilities/logger.js");
 
-afterEach(() => {
-  vitest.clearAllMocks();
-});
+describe("sessionMiddleware", () => {
+  it("should add the session to the request if session is not present", async () => {
+    const { request, response, next } = createExpressRequest({ cookies: {}, signedCookies: {} });
 
-describe("requireSecureSessionCookie", () => {
-  it("calls next and sets the sessionId on response.locals when the cookie is valid", () => {
-    const { request, response, next } = createExpressRequest(undefined, undefined, "a-valid-session-id");
+    await sessionIdMiddleware(request, response, next);
 
-    requireSecureSessionCookie(request, response, next);
+    expect(request.session).toStrictEqual({});
+    expect(next).toHaveBeenCalled();
+    expect(logger.error).not.toHaveBeenCalled();
+  });
 
+  it("should add the session to the request if session present", async () => {
+    const { request, response, next } = createExpressRequest();
+
+    expect(request.signedCookies).toEqual({
+      identity_reuse_service_session: "test-session-id",
+    });
+
+    vi.mocked(getSessionDetails).mockResolvedValue({
+      clientSessionId: "client-session-id",
+      subject: "subject",
+    });
+
+    await sessionIdMiddleware(request, response, next);
+
+    expect(request.session).toStrictEqual({
+      sessionId: "test-session-id",
+    });
     expect(next).toHaveBeenCalledWith();
-    expect(response.locals.sessionId).toBe("a-valid-session-id");
-    expect(redirectToBadRequestExpress).not.toHaveBeenCalled();
-    expect(redirectToSessionExpiredPageExpress).not.toHaveBeenCalled();
+    expect(logger.error).not.toHaveBeenCalled();
   });
 
-  it("redirects to the session-expired page when the session cookie is missing", () => {
-    const { request, response, next } = createExpressRequest({ signedCookies: {} });
+  it("should not store the token in the session if it does not exist", async () => {
+    const { request, response, next } = createExpressRequest();
 
-    requireSecureSessionCookie(request, response, next);
-
-    expect(next).not.toHaveBeenCalled();
-    expect(redirectToSessionExpiredPageExpress).toHaveBeenCalledWith(response);
-  });
-
-  it("redirects to the bad-request page when the session cookie signature is invalid", () => {
-    const { request, response, next } = createExpressRequest({
-      signedCookies: { identity_reuse_service_session: false },
+    expect(request.signedCookies).toEqual({
+      identity_reuse_service_session: "test-session-id",
     });
 
-    requireSecureSessionCookie(request, response, next);
-
-    expect(next).not.toHaveBeenCalled();
-    expect(redirectToBadRequestExpress).toHaveBeenCalledWith(response);
-  });
-
-  it("redirects to the bad-request page when the session cookie value was replaced with an unsigned value", () => {
-    const { request, response, next } = createExpressRequest({
-      cookies: { identity_reuse_service_session: "tampered-session-id-value" },
-      signedCookies: {},
+    vi.mocked(getSessionDetails).mockResolvedValue({
+      clientSessionId: "client-session-id",
+      subject: "subject",
+      sessionData: {
+        vot: "P3",
+        storedIdentitySha256: "sha256",
+      },
     });
 
-    requireSecureSessionCookie(request, response, next);
+    await sessionIdMiddleware(request, response, next);
 
-    expect(next).not.toHaveBeenCalled();
-    expect(redirectToBadRequestExpress).toHaveBeenCalledWith(response);
+    expect(request.session).toStrictEqual({
+      sessionId: "test-session-id",
+    });
+    expect(next).toHaveBeenCalledWith();
+    expect(logger.error).not.toHaveBeenCalled();
   });
 });

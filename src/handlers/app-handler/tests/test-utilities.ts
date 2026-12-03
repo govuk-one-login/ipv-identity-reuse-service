@@ -44,5 +44,7 @@ export const createExpressRequest = (
 
   const next = vi.fn();
 
+  request.csrfToken = vi.fn().mockReturnValue("csrf-token-sample");
+
   return { request, response: response as unknown as Response, next };
 };
