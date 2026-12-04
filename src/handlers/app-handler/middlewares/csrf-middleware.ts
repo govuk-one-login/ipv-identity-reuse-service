@@ -1,7 +1,8 @@
 import { csrfSync } from "csrf-sync";
 import { Request, RequestHandler } from "express";
-import { redirectToBadRequestExpress } from "../../api/sis-api.js";
-import logger from "../../utilities/logger.js";
+import { redirectToBadRequestExpress } from "../../../api/sis-api.js";
+import logger from "../../../utilities/logger.js";
+import { getSessionDetails } from "../../../api/oauth-internal-api.js";
 
 const {
   getTokenFromRequest,
@@ -32,6 +33,19 @@ const csrfSynchronisedProtection: RequestHandler = (request, response, next) => 
 
     return redirectToBadRequestExpress(response);
   });
+};
+
+export const retrieveCsrfToken: RequestHandler = async (request, response, next) => {
+  request.session = request.session ?? {};
+
+  if (!request.session.sessionId) {
+    return next();
+  }
+
+  const session = await getSessionDetails(request.session.sessionId as string);
+  storeTokenInState(request, session.sessionData?.csrfToken);
+
+  next();
 };
 
 export { csrfSynchronisedProtection, getTokenFromRequest, generateToken, storeTokenInState };

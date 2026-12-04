@@ -12,6 +12,7 @@ export const requireSecureSessionCookie: RequestHandler = (request, response, ne
   }
 
   if (sessionCookie.status === "missing") {
+    logger.error("Session cookie is missing");
     return redirectToSessionExpiredPageExpress(response);
   }
 

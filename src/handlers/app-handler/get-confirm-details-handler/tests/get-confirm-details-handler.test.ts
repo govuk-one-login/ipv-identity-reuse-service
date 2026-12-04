@@ -50,15 +50,15 @@ vitest.mock("@aws-lambda-powertools/metrics", () => ({
   },
 }));
 
-vi.mock("../../../../utilities/logger");
-vi.mock("../../../../domain/stored-identity/stored-identity-validator.js");
 vi.mock("../../../../api/oauth-internal-api.js");
-vi.mock("../user-details-content.js");
 vi.mock("../../../../configuration/configuration.js");
-vi.mock("../../../../domain/verifiable-credential/identity-expiry-service.js");
-vi.mock("../../../../domain/stored-identity/calculate-vot.js");
-vi.mock("../../../../utilities/jwt-utilities.js");
 vi.mock("../../../../domain/reuse/reuse-decision.js");
+vi.mock("../../../../domain/stored-identity/calculate-vot.js");
+vi.mock("../../../../domain/stored-identity/stored-identity-validator.js");
+vi.mock("../../../../domain/verifiable-credential/identity-expiry-service.js");
+vi.mock("../../../../utilities/jwt-utilities.js");
+vi.mock("../../../../utilities/logger");
+vi.mock("../user-details-content.js");
 
 const INDEX_PATH_REGEX = /get-confirm-details-page.njk$/;
 const BASE_PATH_REGEX = /base.njk$/;
@@ -160,11 +160,13 @@ it("should store the calculated vot and identity hash in the session and render 
   expect(updateSessionData).toHaveBeenCalledWith("test-session-id", {
     storedIdentitySha256: "02d6bdfbfb3bf45077a34e2252816c1ddc906a8947b29d0ba7185381f2c1a794",
     vot: "P2",
+    csrfToken: "csrf-token-sample",
   });
 
   expect(response.header).toHaveBeenCalledWith("content-type", "text/html");
   expect(response.render).toHaveBeenCalledWith(expect.stringMatching(INDEX_PATH_REGEX), {
     basePageTemplate: expect.stringMatching(BASE_PATH_REGEX),
+    csrfToken: "csrf-token-sample",
     contentId: ContentIds.GetConfirmDetails,
     ga4ContainerId: "1234",
     isPageDataSensitive: true,
@@ -212,7 +214,7 @@ describe("handler record validation", () => {
         dateOfBirth: "1990-01-15",
         addressDetailHtml: "10 Downing Street<br>London<br>SW1A 2AA",
       },
-      csrfToken: undefined,
+      csrfToken: "csrf-token-sample",
       currentUrl: new URL("https://example.com/info"),
     });
   });
@@ -382,7 +384,7 @@ describe("reuse decision", () => {
     expect(response.render).toHaveBeenCalledWith(expect.stringMatching(INDEX_PATH_REGEX), {
       basePageTemplate: expect.stringMatching(BASE_PATH_REGEX),
       contentId: ContentIds.GetConfirmDetails,
-      csrfToken: undefined,
+      csrfToken: "csrf-token-sample",
       currentUrl: new URL("https://example.com/info"),
       ga4ContainerId: "1234",
       isPageDataSensitive: true,

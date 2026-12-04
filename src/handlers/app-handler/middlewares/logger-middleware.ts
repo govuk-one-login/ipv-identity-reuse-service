@@ -16,6 +16,10 @@ export const loggerMiddleware: RequestHandler = (request, response, next) => {
   response.on("finish", () => {
     logger.info(`Request processed: ${request.method} ${request.path}`, {
       statusCode: response.statusCode,
+      ...(response.statusCode === 302 &&
+        response.hasHeader("Location") && {
+          location: response.getHeader("Location"),
+        }),
     });
   });
 
