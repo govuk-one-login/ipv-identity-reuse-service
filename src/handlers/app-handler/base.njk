@@ -1,6 +1,7 @@
 {% from "@govuk-one-login/frontend-ui/build/components/phase-banner/macro.njk" import frontendUiPhaseBanner %}
 {% from "@govuk-one-login/frontend-ui/build/components/cookie-banner/macro.njk" import frontendUiCookieBanner %}
 {% from "@govuk-one-login/frontend-ui/build/components/footer/macro.njk" import frontendUiFooter %}
+{% from "@govuk-one-login/frontend-ui/build/components/header/macro.njk" import frontendUiHeader %}
 
 {% set assetPath = assetPath | default('./assets', true) %}
 {% set baseRoot = baseRoot | default('.', true) %}
@@ -18,8 +19,16 @@
 
 {% extends "govuk/template.njk" %}
 
+{% block header %}
+    {{ frontendUiHeader({
+        translations: translations.header,
+        signOutLink: signOutLink
+    }) }}
+{% endblock %}
+
 {% block head %}
     <link rel="stylesheet" href="{{ rootPath  }}/govuk-frontend.min.css">
+    <link rel="stylesheet" href="{{ rootPath  }}/frontend-ui.css">
     <base href="{{baseUrl | default('/', true) }}" />
     <style {% if cspNonce %} nonce="{{ cspNonce }}"{%  endif %}>
         .govuk-button-as-link {

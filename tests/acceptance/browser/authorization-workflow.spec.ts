@@ -158,6 +158,7 @@ test.describe("Authorization workflow", () => {
     await expect(confirmDetails.fullNameValue).toHaveText("KENNETH DECERQUEIRA");
     await expect(confirmDetails.dateOfBirthValue).toHaveText("8 July 1965");
     await expect(confirmDetails.addressValue).toContainText("8, HADLEY ROAD");
+    await expect(confirmDetails.signOutLink).toBeVisible();
 
     await confirmDetails.continue();
     await expect(identityResponse.heading).toBeVisible();
@@ -207,6 +208,7 @@ test.describe("Authorization workflow", () => {
 
     await expect(sessionExpiredError.heading).toBeVisible();
     await expect(sessionExpiredError.message).toBeVisible();
+    await expect(sessionExpiredError.signOutLink).toBeVisible();
     await expect(page).toHaveURL((url) => {
       return url.pathname === SessionExpiredErrorPage.path;
     });

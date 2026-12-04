@@ -12,6 +12,7 @@ export class ConfirmDetailsPage {
   readonly detailsChangedSummary: Locator;
   readonly updateDetailsButton: Locator;
   readonly csrsInputValue: Locator;
+  readonly signOutLink: Locator;
 
   constructor(page: Page) {
     this.heading = page.getByRole("heading", { name: "Confirm your details", level: 1 });
@@ -35,6 +36,7 @@ export class ConfirmDetailsPage {
       })
       .locator(".govuk-summary-list__value");
     this.csrsInputValue = page.locator('input[name="_csrf"]');
+    this.signOutLink = page.getByRole("link", { name: "Sign out" });
   }
 
   async continue(): Promise<void> {
