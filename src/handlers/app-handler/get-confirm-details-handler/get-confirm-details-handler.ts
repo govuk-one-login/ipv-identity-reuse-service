@@ -92,6 +92,7 @@ export const handler: RequestHandler = async (request, response) => {
     });
   } catch (error) {
     if (error instanceof SessionInvalidError) {
+      logger.error("SessionInvalidError exception", { error: error.message });
       return redirectToSessionExpiredPageExpress(response);
     } else if (error instanceof StoredIdentityValidationError) {
       logger.error("Stored identity record is missing required user details");

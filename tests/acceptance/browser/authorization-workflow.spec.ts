@@ -265,12 +265,12 @@ test.describe("Authorization workflow", () => {
     await expect(badRequestError.message).toBeVisible();
   });
 
-  test("redirects user from confirm-details to bad-request page when session cookie is deleted and continue is pressed", async ({
+  test("redirects user from confirm-details to session-expired page when session cookie is deleted and continue is pressed", async ({
     page,
     context,
     orchestrationStub,
     confirmDetails,
-    badRequestError,
+    sessionExpiredError,
   }) => {
     const { userId } = await createTestIdentity();
 
@@ -280,17 +280,17 @@ test.describe("Authorization workflow", () => {
 
     await confirmDetails.continue();
 
-    await expect(page).toHaveURL((url) => url.pathname === BadRequestErrorPage.path);
-    await expect(badRequestError.heading).toBeVisible();
-    await expect(badRequestError.message).toBeVisible();
+    await expect(page).toHaveURL((url) => url.pathname === SessionExpiredErrorPage.path);
+    await expect(sessionExpiredError.heading).toBeVisible();
+    await expect(sessionExpiredError.message).toBeVisible();
   });
 
-  test("redirects user from confirm-details to bad-request page when session cookie is deleted and update your details is pressed", async ({
+  test("redirects user from confirm-details to session-expired page when session cookie is deleted and update your details is pressed", async ({
     page,
     context,
     orchestrationStub,
     confirmDetails,
-    badRequestError,
+    sessionExpiredError,
   }) => {
     const { userId } = await createTestIdentity();
 
@@ -300,9 +300,9 @@ test.describe("Authorization workflow", () => {
 
     await confirmDetails.updateDetails();
 
-    await expect(page).toHaveURL((url) => url.pathname === BadRequestErrorPage.path);
-    await expect(badRequestError.heading).toBeVisible();
-    await expect(badRequestError.message).toBeVisible();
+    await expect(page).toHaveURL((url) => url.pathname === SessionExpiredErrorPage.path);
+    await expect(sessionExpiredError.heading).toBeVisible();
+    await expect(sessionExpiredError.message).toBeVisible();
   });
 
   test("redirects user from confirm-details to bad-request page when session cookie is manipulated and continue is pressed", async ({
