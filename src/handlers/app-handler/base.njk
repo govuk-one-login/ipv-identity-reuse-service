@@ -119,4 +119,12 @@
         window.addEventListener('load', trackOnPageLoad);
         window.addEventListener('cookie-consent', trackOnPageLoad);
     </script>
+
+    <!-- Device intelligence -->
+    <script src="frontend-device-intelligence.js"></script>
+    <script type="module" {% if cspNonce %}nonce="{{ cspNonce }}"{%  endif %}>
+        window.addEventListener('load', async () => {
+            await window.ThumbmarkJS.setFingerprintCookie();
+        });
+    </script>
 {% endblock %}
