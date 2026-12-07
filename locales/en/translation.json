@@ -7,7 +7,7 @@
   "pages": {
     "confirmDetails": {
       "content": {
-        "continueButton": "Confirm and continue",
+        "continueButton": "Cadarnhau a pharhau",
         "paragraph1": "You completed your identity check online or at a Post Office using these details:",
         "paragraph2": "Some of these details might be used to automatically fill in the forms within the service you need to use.",
         "updateUserDetailsInformation": {
@@ -80,7 +80,7 @@
   "progressButton": {
     "longWaitingText": "Keep waiting",
     "noJavascriptMessage": "It can take up to 10 seconds to continue to the next page. After you continue, do not reload or close this page.",
-    "text": "Confirm and continue",
+    "text": "Cadarnhau a pharhau",
     "waitingText": "Wait"
   }
 }

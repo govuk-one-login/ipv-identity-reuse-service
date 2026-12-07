@@ -54,6 +54,7 @@ nunjucks
     [process.env.LAMBDA_TASK_ROOT || "", govukFrontendDistribution, path.join(govukFrontendDistribution, "../..")],
     { express: app }
   )
+  .addGlobal("addLanguageParam", frontendUi.addLanguageParam)
   .addGlobal("contactUsUrl", frontendUi.contactUsUrl)
   .addGlobal("environment", process.env.ENVIRONMENT)
   .addFilter("GDSDate", (dateString: string) => {

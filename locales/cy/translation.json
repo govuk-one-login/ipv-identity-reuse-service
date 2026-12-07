@@ -1,0 +1,86 @@
+{
+  "header": {
+    "ariaLabel": "Navigation menu",
+    "signOut": "Sign out",
+    "signOutAriaLabel": "Sign out of your account"
+  },
+  "pages": {
+    "confirmDetails": {
+      "content": {
+        "continueButton": "Cadarnhau a pharhau",
+        "paragraph1": "Rydych wedi cwblhau eich gwiriad hunaniaeth ar-lein neu mewn Swyddfa\u2019r Post gan ddefnyddio\u2019r manylion hyn:",
+        "paragraph2": "Efallai y bydd rhai o\u2019r manylion hyn yn cael eu defnyddio i lenwi\u2019r ffurflenni yn awtomatig yn y gwasanaeth rydych angen ei ddefnyddio.",
+        "updateUserDetailsInformation": {
+          "detailsChangedLabel": "Os yw\u2019ch manylion wedi newid",
+          "detailsChangedLinkText": "diweddaru eich manylion",
+          "detailsChangedParagraph1": "Mae eich prawf hunaniaeth yn dal yn ddilys hyd yn oed os yw\u2019ch manylion wedi newid.",
+          "detailsChangedParagraph2": "Nid oes angen i chi ddiweddaru\u2019ch manylion i barhau \u00e2\u2019r gwasanaeth rydych angen ei ddefnyddio.",
+          "detailsChangedParagraph3": "Pan fyddwch yn parhau, bydd GOV.UK One Login yn rhannu eich manylion sydd wedi\u2019u harbed gyda\u2019r gwasanaeth.",
+          "detailsChangedText": "Os oes angen, gallwch",
+          "nameMistakeHeading": "Os oes camgymeriad yn eich enw",
+          "nameMistakeParagraph1": "os oes camgymeriad yn eich enw. Er enghraifft, os yw\u2019ch enw gyda llythrennau ar goll neu gysylltnod.",
+          "nameMistakeParagraph1LinkText": "Gallwch gysylltu \u00e2 th\u00eem GOV.UK One Login (agor mewn tab newydd)",
+          "oneLoginSupportLinkUrl": "https://home.account.gov.uk/contact-gov-uk-one-login?fromURL=https%3A%2F%2Fsignin.account.gov.uk%2Fsupport"
+        },
+        "userDetailsInformation": {
+          "currentAddress": "Cyfeiriad cartref presennol",
+          "dateOfBirth": "Dyddiad geni",
+          "fullName": "Full name"
+        }
+      },
+      "header": "Cadarnhau eich manylion",
+      "title": "Cadarnhau eich manylion"
+    },
+    "notFound": {
+      "content": {
+        "govUkHomepageButtonLink": "https://www.gov.uk/",
+        "govUkHomepageButtonText": "Ewch i hafan GOV.UK",
+        "oneLoginContactLink": "https://home.account.gov.uk/contact-gov-uk-one-login?fromURL=https%3A%2F%2Fsignin.account.gov.uk%2Fsupport",
+        "oneLoginContactLinkText": "Cysylltwch \u00e2\u2019r t\u00eem GOV.UK One Login (agor mewn tab newydd)",
+        "paragraph1": "Ni allwn ddod o hyd i\u2019r dudalen rydych chi\u2019n chwilio amdani.",
+        "paragraph2": "Os ydych wedi teipio\u2019r cyfeiriad gwe, edrychwch i weld ei fod yn gywir.",
+        "paragraph3": "Os ydych wedi gludo\u2019r cyfeiriad gwe, edrychwch i weld eich bod wedi cop\u00efo\u2019r cyfeiriad cyfan.",
+        "paragraph4": "Gallwch hefyd fynd yn \u00f4l i\u2019r gwasanaeth roeddech yn ceisio ei ddefnyddio a dechrau eto. Gallwch chwilio am y gwasanaeth gan ddefnyddio\u2019ch peiriant chwilio neu dewch o hyd iddo o hafan GOV.UK.",
+        "subHeading": "Beth allwch chi ei wneud"
+      },
+      "header": "Tudalen heb ei darganfod",
+      "title": "Tudalen heb ei darganfod"
+    },
+    "sessionExpired": {
+      "content": {
+        "govUkHomepageButtonLink": "https://www.gov.uk/",
+        "govUkHomepageButtonText": "Ewch i hafan GOV.UK",
+        "oneLoginContactLink": "https://home.account.gov.uk/contact-gov-uk-one-login?fromURL=https%3A%2F%2Fsignin.account.gov.uk%2Fsupport",
+        "oneLoginContactLinkText": "Cysylltwch \u00e2\u2019r t\u00eem GOV.UK One Login (agor mewn tab newydd)",
+        "paragraph2": "Ewch yn \u00f4l i\u2019r gwasanaeth roeddech yn ceisio ei ddefnyddio a dechrau eto. Gallwch chwilio am y gwasanaeth gan ddefnyddio eich peiriant chwilio neu dewch o hyd iddo o hafan GOV.UK.",
+        "subHeading": "Beth allwch chi ei wneud"
+      },
+      "header": "Sesiwn wedi dod i ben",
+      "title": "Sesiwn wedi dod i ben"
+    },
+    "unrecoverable": {
+      "content": {
+        "govUkHomepageButtonLink": "https://www.gov.uk/",
+        "govUkHomepageButtonText": "Ewch i hafan GOV.UK",
+        "oneLoginContactLink": "https://home.account.gov.uk/contact-gov-uk-one-login?fromURL=https%3A%2F%2Fsignin.account.gov.uk%2Fsupport",
+        "oneLoginContactLinkText": "Cysylltwch \u00e2\u2019r t\u00eem GOV.UK One Login (agor mewn tab newydd)",
+        "paragraph1": "Ni allwn gadarnhau eich hunaniaeth ar hyn o bryd.",
+        "paragraph2": "Ewch yn \u00f4l i\u2019r gwasanaeth roeddech yn ceisio ei ddefnyddio a dechrau eto. Gallwch chwilio am y gwasanaeth gan ddefnyddio eich peiriant chwilio neu dewch o hyd iddo o hafan GOV.UK.",
+        "subHeading": "Beth allwch chi ei wneud"
+      },
+      "header": "Mae\u2019n ddrwg gennym, mae problem",
+      "title": "Ni allwn gadarnhau eich hunaniaeth ar hyn o bryd."
+    }
+  },
+  "phaseBanner": {
+    "link": "give your feedback (opens in a new tab)",
+    "tag": "BETA",
+    "text": "This is a new service. Help us improve it and "
+  },
+  "progressButton": {
+    "longWaitingText": "Keep waiting",
+    "noJavascriptMessage": "It can take up to 10 seconds to continue to the next page. After you continue, do not reload or close this page.",
+    "text": "Confirm and continue",
+    "waitingText": "Wait"
+  }
+}
