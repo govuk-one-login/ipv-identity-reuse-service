@@ -416,6 +416,7 @@ Resources:
   # GET USER IDENTITY HANDLER    #
   ################################
   GetUserIdentityHandler:
+    # checkov:skip=CKV_AWS_116: This is a synchronous invocation, DLQ not needed
     Type: AWS::Serverless::Function
     Condition: IsNotProduction
     Properties:
@@ -559,7 +560,8 @@ Resources:
     Type: AWS::Serverless::Api
     Condition: IsNotProduction
     Properties:
-      # checkov:skip=CKV_AWS_120: Disables API Gateway caching. Responses are sensitive and must not be cached
+      # checkov:skip=CKV_AWS_120: Disables check ensuring API Gateway caching check is enabled.
+      # Responses are sensitive and must not be cached
       Name: !Sub "${AWS::StackName}-PublicApi"
       AlwaysDeploy: true
       OpenApiVersion: 3.0.3
@@ -686,9 +688,10 @@ Resources:
           Value: !Sub "/aws/lambda/${AWS::StackName}-UploadGovUKFrontEndResourcesLambda"
 
   UploadGovUKFrontEndResourcesLambda:
-    # checkov:skip=CKV_AWS_115: We do not have enough data to allocate the concurrent execution allowance per function.
-    # checkov:skip=CKV_AWS_116: DLQs are not used for synchronous invocations.
-    # checkov:skip=CKV_AWS_173: Check encryption settings for Lambda environmental variable
+    # checkov:skip=CKV_AWS_115: We should look to address the concurrency of all lambdas
+    # checkov:skip=CKV_AWS_116: This is a synchronous invocation, DLQ not needed
+    # checkov:skip=CKV_AWS_173: Our own KMS Key for encrypting environment variables should be used
+    # keeping this rule due to the env vars being about node-options only
     Type: AWS::Serverless::Function
     Condition: IsNotProduction
     DependsOn: UploadGovUKFrontEndResourcesFunctionLogGroup
@@ -730,7 +733,7 @@ Resources:
           - js=import { createRequire } from 'module'; const require = createRequire(import.meta.url);
 
   GovUKAssetsBucket:
-    # checkov:skip=CKV_AWS_18: "Ensure the S3 bucket has access logging enabled"
+    # checkov:skip=CKV_AWS_18: These are static, non-sensitive resources. Feel it is okay to not have access logging enabled
     Type: AWS::S3::Bucket
     Condition: IsNotProduction
     Properties:
@@ -784,6 +787,7 @@ Resources:
       Path: "/"
 
   AppHandler:
+    # checkov:skip=CKV_AWS_116: This is a synchronous invocation, DLQ not needed
     Type: AWS::Serverless::Function
     Condition: IsNotProduction
     Properties:
@@ -791,6 +795,7 @@ Resources:
       Handler: app-handler.handler
       Role: !GetAtt AppHandlerRole.Arn
       AutoPublishCodeSha256: !Ref CommitSha
+      KmsKeyArn: !GetAtt LambdaEnvironmentVariableEncryptionKey.Arn
       Environment:
         Variables:
           APP_CONFIG_APPLICATION: !Ref ApplicationName
@@ -850,7 +855,6 @@ Resources:
       Value: !If [IsProduction, "GTM-K4PBJH3", "GTM-KD86CMZ"]
 
   AppHandlerRole:
-    # checkov:skip=CKV_AWS_111: Ensure IAM policies does not allow write access without constraints
     Type: AWS::IAM::Role
     Condition: IsNotProduction
     Properties:
@@ -923,7 +927,8 @@ Resources:
     Type: AWS::Serverless::Api
     Condition: IsNotProduction
     Properties:
-      # checkov:skip=CKV_AWS_120: API Gateway caching not enabled
+      # checkov:skip=CKV_AWS_120: Disables check ensuring API Gateway caching check is enabled.
+      # Responses are sensitive and must not be cached
       Name: !Sub "${AWS::StackName}-PrivateApi"
       AlwaysDeploy: true
       OpenApiVersion: 3.0.3
@@ -1036,6 +1041,7 @@ Resources:
   # PRIVATE API API GATEWAY       #
   ################################
   PrivateApiDev:
+    # checkov:skip=CKV_AWS_120: Disables check ensuring API Gateway caching check is enabled. Responses are sensitive and must not be cached
     Type: AWS::Serverless::Api
     Condition: IsDev
     Properties:
@@ -1094,6 +1100,7 @@ Resources:
       EndpointConfiguration:
         Type: REGIONAL
       Tags:
+        CheckovRulesToSkip: CKV_AWS_120
         Product: !Ref ProductTagValue
         System: !Ref SystemTagValue
         Environment: !Ref Environment
@@ -1267,6 +1274,7 @@ Resources:
   # POST PHASE 2 USER IDENTITY HANDLER  #
   #######################################
   PostPhase2UserIdentityHandler:
+    # checkov:skip=CKV_AWS_116: This is a synchronous invocation, DLQ not needed
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub "${AWS::StackName}-PostPhase2UserIdentityHandler"
@@ -1382,7 +1390,7 @@ Resources:
   PrivateRestApi:
     Type: AWS::Serverless::Api
     Properties:
-      # checkov:skip=CKV_AWS_120: API Gateway caching not enabled
+      # checkov:skip=CKV_AWS_120: Disables check ensuring API Gateway caching check is enabled. Responses are sensitive and must not be cached
       Name: !Sub "${AWS::StackName}-PrivateRestApi"
       AlwaysDeploy: true
       OpenApiVersion: 3.0.3
@@ -1529,8 +1537,8 @@ Resources:
   # INBOUND TXMA QUEUE MESSAGE HANDLER #
   ######################################
   InboundTxmaQueueMessageHandler:
+    # checkov:skip=CKV_AWS_116: DLQs not needed. Failures go to source queue's redrive policy
     Type: AWS::Serverless::Function
-    # checkov:skip=CKV_AWS_116: DLQs are not used for synchronous invocations. Failures go to source queue's redrive policy
     DependsOn: InboundTxmaQueueMessageHandlerPolicy
     Properties:
       FunctionName: !Sub "${AWS::StackName}-InboundTxmaQueueMessageHandler"
@@ -1551,7 +1559,7 @@ Resources:
             Fn::ImportValue: !Sub "${SharedStackName}-AuditEventQueueUrl"
           COMPONENT_ID: !Ref ComponentId
       Tags:
-        InboundTxmaQueueMessageHandler: CKV_116
+        CheckovRulesToSkip: CKV_116
         Product: !Ref ProductTagValue
         System: !Ref SystemTagValue
         Environment: !Ref Environment
@@ -1701,6 +1709,7 @@ Resources:
           Value: !Sub "${AWS::StackName}-APIGatewayExecutionLogRole"
 
   DevPrivateRestApi:
+    # checkov:skip=CKV_AWS_120: Disables check ensuring API Gateway caching check is enabled. Responses are sensitive and must not be cached
     Condition: IsDev
     Type: AWS::Serverless::Api
     Properties:
@@ -1753,6 +1762,7 @@ Resources:
         Type: REGIONAL
       DisableExecuteApiEndpoint: false
       Tags:
+        CheckovRulesToSkip: CKV_AWS_120
         Product: !Ref ProductTagValue
         System: !Ref SystemTagValue
         Environment: !Ref Environment
