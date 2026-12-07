@@ -161,9 +161,12 @@ test.describe("Authorization workflow", () => {
     await expect(confirmDetails.addressValue).toContainText("8, HADLEY ROAD");
     await expect(confirmDetails.signOutLink).toBeVisible();
 
-    const cookies = await context.cookies();
-    const found = cookies.some((cookie) => cookie.name === "di-device-intelligence");
-    await expect(found).toBeTruthy();
+    await expect
+      .poll(async () => {
+        const cookies = await context.cookies();
+        return cookies.some((cookie) => cookie.name === "di-device-intelligence");
+      })
+      .toBeTruthy();
 
     await confirmDetails.continue();
     await expect(identityResponse.heading).toBeVisible();
@@ -428,9 +431,12 @@ test.describe("Authorization workflow", () => {
         (request.postData() ?? "").includes("action=update-details")
     );
 
-    const cookies = await context.cookies();
-    const found = cookies.some((cookie) => cookie.name === "di-device-intelligence");
-    await expect(found).toBeTruthy();
+    await expect
+      .poll(async () => {
+        const cookies = await context.cookies();
+        return cookies.some((cookie) => cookie.name === "di-device-intelligence");
+      })
+      .toBeTruthy();
 
     await confirmDetails.updateDetails();
     await updateSubmit;
