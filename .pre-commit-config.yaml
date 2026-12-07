@@ -36,7 +36,6 @@ repos:
     rev: '3.4.14'
     hooks:
       - id: checkov
-        language_version: python3.14
         verbose: true
         args: [--config-file, .checkov.yaml]
         files: ^infrastructure/.+/template\.yaml$
