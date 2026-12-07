@@ -5,7 +5,7 @@ import helmet from "helmet";
 import path from "node:path";
 import nunjucks from "nunjucks";
 import logger from "../../utilities/logger.js";
-import { csrfSynchronisedProtection } from "./csrf.js";
+import { csrfSynchronisedProtection, retrieveCsrfToken } from "./middlewares/csrf-middleware.js";
 import { handler as getAuthorizeHandler } from "./get-authorize-handler/get-authorize-handler.js";
 import { handler as getCallbackHandler } from "./get-callback-handler/get-callback-handler.js";
 import { handler as getConfirmDetailsHandler } from "./get-confirm-details-handler/get-confirm-details-handler.js";
@@ -14,8 +14,8 @@ import { handler as postConfirmDetailsHandler } from "./post-confirm-details-han
 import { helmetConfiguration } from "./helmet.js";
 import { setLocalVariablesMiddleware } from "./middlewares/local-variables-middleware.js";
 import { loggerMiddleware } from "./middlewares/logger-middleware.js";
-import { sessionMiddleware } from "./middlewares/session-middleware.js";
-import { requireSecureSessionCookie } from "./middlewares/session-cookie-middleware.js";
+import { sessionIdMiddleware } from "./middlewares/session-middleware.js";
+import { requireSecureSessionCookie } from "./middlewares/session-secure-cookie-middleware.js";
 import { getSessionCookieSecret } from "../../configuration/configuration.js";
 import * as frontendUi from "@govuk-one-login/frontend-ui";
 import { frontendUiTranslationEn } from "@govuk-one-login/frontend-ui";
@@ -32,10 +32,16 @@ const app = express()
   .use(cookieParser(sessionCookieSecret))
   .use(express.urlencoded({ extended: true }))
   .use(loggerMiddleware)
-  .use(sessionMiddleware)
-  .get("/confirm-details", csrfSynchronisedProtection, requireSecureSessionCookie, getConfirmDetailsHandler)
-  .post("/confirm-details", csrfSynchronisedProtection, requireSecureSessionCookie, postConfirmDetailsHandler)
-  .get("/error/:error", csrfSynchronisedProtection, getUnrecoverableHandler)
+  .use(sessionIdMiddleware)
+  .get("/confirm-details", requireSecureSessionCookie, csrfSynchronisedProtection, getConfirmDetailsHandler)
+  .post(
+    "/confirm-details",
+    requireSecureSessionCookie,
+    retrieveCsrfToken,
+    csrfSynchronisedProtection,
+    postConfirmDetailsHandler
+  )
+  .get("/error/:error", getUnrecoverableHandler)
   .get("/oauth2/authorize", getAuthorizeHandler)
   .get("/oauth2/callback", requireSecureSessionCookie, getCallbackHandler);
 

@@ -1,5 +1,5 @@
 import "vitest";
-import { csrfSynchronisedProtection } from "../csrf.js";
+import { csrfSynchronisedProtection } from "../middlewares/csrf-middleware.js";
 import { expect, describe, it, vi, beforeEach } from "vitest";
 import { createExpressRequest } from "./test-utilities.js";
 import logger from "../../../utilities/logger.js";
@@ -46,7 +46,7 @@ describe("csrfSynchronisedProtection", () => {
       method: "POST",
       path: "/example",
       session: {
-        csrfToken: "csrf-token-1",
+        sessionId: "session-id",
       },
     });
 

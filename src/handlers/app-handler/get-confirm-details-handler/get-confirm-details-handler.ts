@@ -8,10 +8,7 @@ import { getSessionDetails, updateSessionData } from "../../../api/oauth-interna
 import logger from "../../../utilities/logger.js";
 import { createStoredIdentityHash } from "../../../domain/stored-identity/stored-identity-hashing.js";
 import { getConfiguration } from "../../../configuration/configuration.js";
-import type {
-  CalculatedVectorOfTrust,
-  StoredIdentityValidationResult,
-} from "../../../domain/stored-identity/stored-identity-types.js";
+import type { StoredIdentityValidationResult } from "../../../domain/stored-identity/stored-identity-types.js";
 import {
   getIdentityFromCredentialStore,
   validateStoredIdentity,
@@ -23,6 +20,8 @@ import { getReuseDecision, ReuseDecision } from "../../../domain/reuse/reuse-dec
 import "csrf-sync";
 import basePageTemplate from "../base.njk";
 import { ContentIds } from "../analytics.js";
+import { EVCSIdentityResponse } from "../../../api/evcs-api.js";
+import { IdentityVectorOfTrust } from "@govuk-one-login/data-vocab/credentials.js";
 
 const isStoredIdentityValid = ({
   kidValid,
@@ -32,11 +31,16 @@ const isStoredIdentityValid = ({
 }: StoredIdentityValidationResult) => kidValid && signatureValid && isValid && storedIdentityRecord;
 
 export const handler: RequestHandler = async (request, response) => {
-  const { sessionId } = response.locals;
+  const sessionId = request.signedCookies.identity_reuse_service_session;
 
   if (!sessionId) {
     logger.error("Session ID parameter is missing");
     return redirectToSessionExpiredPageExpress(response);
+  }
+
+  if (!request.csrfToken) {
+    logger.error("csrf-sync is not initialised. Missing token generator on request");
+    return redirectToErrorPageExpress(response);
   }
 
   try {
@@ -70,35 +74,12 @@ export const handler: RequestHandler = async (request, response) => {
       return redirectToOauthCallBackExpress(response);
     }
 
-    const storedIdentityJwt = identityResponse.si.vc;
-    const storedIdentityVcJwts: string[] = identityResponse.vcs.map((vcObject) => vcObject.vc);
-
-    const reuseDecision: ReuseDecision = getReuseDecision(
-      storedIdentityJwt,
-      storedIdentityVcJwts,
-      identityResponse.si.unsignedVot,
-      vtr,
-      await getConfiguration()
-    );
-
-    if (!reuseDecision.isReusable) {
-      await updateSessionData(sessionId, { errorDescription: "record_unavailable" });
+    const csrfToken = request.csrfToken?.(true) ?? "";
+    if (!(await calculateAndStoreReuseDecision(sessionId, identityResponse, vtr, csrfToken))) {
       return redirectToOauthCallBackExpress(response);
     }
 
-    await sessionStoreHashedStoredIdentity(
-      sessionId,
-      storedIdentityJwt,
-      reuseDecision.rawData.vot,
-      storedIdentityVcJwts
-    );
-
     const userDetails = extractUserDetails(validationResult.storedIdentityRecord);
-
-    const csrfToken = request.csrfToken?.(true);
-    if (csrfToken) {
-      await updateSessionData(sessionId, { csrfToken });
-    }
 
     return response.header("content-type", "text/html").render(mainPageTemplate, {
       basePageTemplate,
@@ -112,6 +93,7 @@ export const handler: RequestHandler = async (request, response) => {
     });
   } catch (error) {
     if (error instanceof SessionInvalidError) {
+      logger.error("SessionInvalidError exception", { error: error.message });
       return redirectToSessionExpiredPageExpress(response);
     } else if (error instanceof StoredIdentityValidationError) {
       logger.error("Stored identity record is missing required user details");
@@ -125,12 +107,31 @@ export const handler: RequestHandler = async (request, response) => {
   }
 };
 
-const sessionStoreHashedStoredIdentity = async (
+const calculateAndStoreReuseDecision = async (
   sessionId: string,
-  storedIdentityJwt: string,
-  vot: CalculatedVectorOfTrust,
-  vcJwts: string[]
+  identityResponse: EVCSIdentityResponse,
+  vtr: IdentityVectorOfTrust[],
+  csrfToken: string
 ) => {
-  const hash = createStoredIdentityHash(storedIdentityJwt, vot, vcJwts);
-  await updateSessionData(sessionId, { vot: vot, storedIdentitySha256: hash });
+  const storedIdentityJwt = identityResponse.si.vc;
+  const storedIdentityVcJwts: string[] = identityResponse.vcs.map((vcObject) => vcObject.vc);
+
+  const reuseDecision: ReuseDecision = getReuseDecision(
+    storedIdentityJwt,
+    storedIdentityVcJwts,
+    identityResponse.si.unsignedVot,
+    vtr,
+    await getConfiguration()
+  );
+
+  let sessionDataUpdate: Record<string, string | null> = { errorDescription: "record_unavailable" };
+
+  if (reuseDecision.isReusable) {
+    const hash = createStoredIdentityHash(storedIdentityJwt, reuseDecision.rawData.vot, storedIdentityVcJwts);
+    sessionDataUpdate = { vot: reuseDecision.rawData.vot, storedIdentitySha256: hash, csrfToken };
+  }
+
+  await updateSessionData(sessionId, sessionDataUpdate);
+
+  return reuseDecision.isReusable;
 };
