@@ -393,10 +393,11 @@ Globals:
     Tracing: Active
     AutoPublishAlias: live
     AutoPublishAliasAllProperties: true
-    Layers: !If
-      - DynaTraceEnabled
-      - - !FindInMap [EnvironmentMap, !Ref Environment, DynatraceNodeLayerArn]
-      - !Ref AWS::NoValue
+    Layers:
+      - !If
+        - DynaTraceEnabled
+        - !FindInMap [EnvironmentMap, !Ref Environment, DynatraceNodeLayerArn]
+        - !Ref AWS::NoValue
     DeploymentPreference:
       Type: !If
         - CanariesEnabled
@@ -711,10 +712,6 @@ Resources:
               Resource: !Sub "${GovUKAssetsBucket.Arn}/*"
       Layers:
         - !Ref GovUKFrontEndLayer
-        - !If
-          - DynaTraceEnabled
-          - !FindInMap [EnvironmentMap, !Ref Environment, DynatraceNodeLayerArn]
-          - !Ref AWS::NoValue
     Metadata:
       BuildMethod: esbuild
       BuildProperties:
@@ -826,10 +823,6 @@ Resources:
         - !Ref "AWS::NoValue"
       Layers:
         - !Ref GovUKFrontEndLayer
-        - !If
-          - DynaTraceEnabled
-          - !FindInMap [EnvironmentMap, !Ref Environment, DynatraceNodeLayerArn]
-          - !Ref AWS::NoValue
     Metadata:
       BuildMethod: esbuild
       BuildProperties:
