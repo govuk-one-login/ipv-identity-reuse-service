@@ -88,6 +88,7 @@ export const handler: RequestHandler = async (request, response) => {
       currentUrl: new URL(`${request.protocol}://${request.get("host")}${request.originalUrl}`),
       ga4ContainerId: process.env.GOOGLE_ANALYTICS_4_GTM_CONTAINER_ID ?? "",
       isPageDataSensitive: true,
+      progressSpinnerButtonTimeout: process.env.PROGRESS_SPINNER_BUTTON_TIMEOUT,
       signOutLink: process.env.SIGN_OUT_LINK ?? "",
       userDetails,
     });
