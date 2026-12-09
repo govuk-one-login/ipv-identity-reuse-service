@@ -11,7 +11,13 @@ export const createExpressRequest = (
     signedCookies: {
       identity_reuse_service_session: sessionId || "test-session-id",
     },
+    host: "example.com",
     protocol: "https",
+    originalUrl: "/",
+    get: vi.fn((key: string) => (request as unknown as Record<string, string>)[key]),
+    i18n: {
+      language: "en",
+    },
     ...requestOverrides,
   } as unknown as Request;
   const response = {
