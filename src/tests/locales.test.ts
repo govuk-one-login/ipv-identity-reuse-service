@@ -2,6 +2,15 @@ import { expect, it } from "vitest";
 import enTranslations from "../../locales/en/translation.json" with { type: "json" };
 import cyTranslations from "../../locales/cy/translation.json" with { type: "json" };
 
+const ignoreList = new Set([
+  "$.pages.notFound.content.oneLoginContactLink",
+  "$.pages.notFound.content.govUkHomepageButtonLink",
+  "$.pages.sessionExpired.content.govUkHomepageButtonLink",
+  "$.pages.sessionExpired.content.oneLoginContactLink",
+  "$.pages.unrecoverable.content.govUkHomepageButtonLink",
+  "$.pages.unrecoverable.content.oneLoginContactLink",
+]);
+
 it("should heave the same keys in en and cy translations", () => {
   type TranslationRecord = Record<string, string | object>;
 
@@ -16,10 +25,10 @@ it("should heave the same keys in en and cy translations", () => {
 
       if (typeof enObject[key] === "object") {
         traverse(`${path}.${key}`, enObject[key] as TranslationRecord, cyObject[key] as TranslationRecord);
+      } else if (ignoreList.has(`${path}.${key}`)) {
+        continue;
       }
-      // else {
-      //   expect(enObject[key], `${path}.${key} must be translated`).not.toEqual(cyObject[key]);
-      // }
+      expect(enObject[key], `${path}.${key} must be translated`).not.toEqual(cyObject[key]);
     }
   };
 

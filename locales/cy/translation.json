@@ -1,8 +1,8 @@
 {
   "header": {
-    "ariaLabel": "Navigation menu",
-    "signOut": "Sign out",
-    "signOutAriaLabel": "Sign out of your account"
+    "ariaLabel": "GOV.UK One Login dewislen",
+    "signOut": "Allgofnodi",
+    "signOutAriaLabel": "Allgofnodi"
   },
   "pages": {
     "confirmDetails": {
@@ -20,12 +20,12 @@
           "nameMistakeHeading": "Os oes camgymeriad yn eich enw",
           "nameMistakeParagraph1": "os oes camgymeriad yn eich enw. Er enghraifft, os yw\u2019ch enw gyda llythrennau ar goll neu gysylltnod.",
           "nameMistakeParagraph1LinkText": "Gallwch gysylltu \u00e2 th\u00eem GOV.UK One Login (agor mewn tab newydd)",
-          "oneLoginSupportLinkUrl": "https://home.account.gov.uk/contact-gov-uk-one-login?fromURL=https%3A%2F%2Fsignin.account.gov.uk%2Fsupport"
+          "oneLoginSupportLinkUrl": "https://home.account.gov.uk/contact-gov-uk-one-login?fromURL=https%3A%2F%2Fsignin.account.gov.uk%2Fsupport&lng=cy"
         },
         "userDetailsInformation": {
           "currentAddress": "Cyfeiriad cartref presennol",
           "dateOfBirth": "Dyddiad geni",
-          "fullName": "Full name"
+          "fullName": "Enw llawn"
         }
       },
       "header": "Cadarnhau eich manylion",
@@ -71,16 +71,5 @@
       "header": "Mae\u2019n ddrwg gennym, mae problem",
       "title": "Ni allwn gadarnhau eich hunaniaeth ar hyn o bryd."
     }
-  },
-  "phaseBanner": {
-    "link": "give your feedback (opens in a new tab)",
-    "tag": "BETA",
-    "text": "This is a new service. Help us improve it and "
-  },
-  "progressButton": {
-    "longWaitingText": "Keep waiting",
-    "noJavascriptMessage": "It can take up to 10 seconds to continue to the next page. After you continue, do not reload or close this page.",
-    "text": "Confirm and continue",
-    "waitingText": "Wait"
   }
 }

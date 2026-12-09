@@ -45,7 +45,7 @@ export default defineConfig(
   {
     ...playwrightRecommended,
     files: ["tests/acceptance/browser/**/*.ts"],
-    rules: { ...advisoryRules },
+    rules: advisoryRules,
   },
   {
     files: ["tests/acceptance/browser/support/global-setup.ts"],

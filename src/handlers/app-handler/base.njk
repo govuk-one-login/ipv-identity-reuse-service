@@ -22,7 +22,7 @@
 
 {% block header %}
     {{ frontendUiHeader({
-        translations: translations.header,
+        translations: translations.translation.header,
         signOutLink: signOutLink
     }) }}
 {% endblock %}
@@ -54,27 +54,28 @@
 
 {% block bodyStart %}
     {{ frontendUiCookieBanner({
-        translations: translations.cookieBanner 
+        translations: translations.translation.cookieBanner
     }) }}
 {% endblock %}
 
 {% block beforeContent %}
     {{ frontendUiPhaseBanner({
-        translations: translations.phaseBanner,
+        translations: translations.translation.phaseBanner,
         url: currentUrl,
         contactUrl: 'https://signin.account.gov.uk/contact-us',
         noAppend: false
     }) }}
     {{ frontendUiLanguageSelect({
-            translations: translations.languageSelect,
+            translations: translations.translation.languageSelect,
             url: currentUrl,
-            activeLanguage: htmlLang
+            activeLanguage: currentLanguage
         }) }}
+    <code>{{ translation | dump }}</code>
 {% endblock %}
 
 {% block footer %}
   {{ frontendUiFooter({
-    translations: translations.footer
+    translations: translations.translation.footer
   }) }}
 {% endblock %}
 
