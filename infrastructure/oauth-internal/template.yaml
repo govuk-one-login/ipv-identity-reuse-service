@@ -274,6 +274,8 @@ Resources:
         VpcStackNameOverride: !Ref VpcStackName
 
   PrivateApi:
+    # checkov:skip=CKV_AWS_120: Disables check ensuring API Gateway caching check is enabled.
+    # Responses are sensitive and must not be cached
     Type: AWS::Serverless::Api
     Condition: IsNotProduction
     Properties:
@@ -331,6 +333,7 @@ Resources:
       EndpointConfiguration:
         Type: PRIVATE
       Tags:
+        CheckovRulesToSkip: CKV_AWS_120
         Product: !Ref ProductTagValue
         System: !Ref SystemTagValue
         Environment: !Ref Environment
@@ -400,6 +403,49 @@ Resources:
           Value: !Ref SourceTagValue
         - Key: Name
           Value: !Sub "${AWS::StackName}-CloudWatchEncryptionKey"
+
+  LambdaEnvironmentVariableEncryptionKey:
+    Type: AWS::KMS::Key
+    Properties:
+      Description: "KMS key used to encrypt lambda environment variables"
+      EnableKeyRotation: true
+      KeyPolicy:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root"
+            Action:
+              - kms:*
+            Resource: "*"
+          - Effect: "Allow"
+            Principal:
+              Service: lambda.amazonaws.com
+            Action:
+              - "kms:Decrypt"
+            Resource: "*"
+            Condition:
+              ArnLike:
+                "aws:SourceArn": !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:*"
+      Tags:
+        - Key: Product
+          Value: !Ref ProductTagValue
+        - Key: System
+          Value: !Ref SystemTagValue
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Owner
+          Value: !Ref OwnerTagValue
+        - Key: Source
+          Value: !Ref SourceTagValue
+        - Key: Name
+          Value: !Sub "${AWS::StackName}-LambdaEnvironmentVariableEncryptionKey"
+
+  LambdaEnvironmentVariableEncryptionKeyAlias:
+    Type: AWS::KMS::Alias
+    Properties:
+      AliasName: !Sub "alias/${AWS::StackName}-LambdaEnvironmentVariableEncryptionKey"
+      TargetKeyId: !GetAtt LambdaEnvironmentVariableEncryptionKey.Arn
 
   AccessTokenIndexWithEventDataIpvIndexNameParameter:
     Type: AWS::SSM::Parameter
@@ -534,6 +580,7 @@ Resources:
           Value: !Sub "${AWS::StackName}-CodeDeployServiceRole"
 
   ProtectedResourceAuthorizerFunction:
+    # checkov:skip=CKV_AWS_116: This is a synchronous invocation, DLQ not needed
     Condition: IsNotProduction
     Type: AWS::Serverless::Function
     Properties:
@@ -547,6 +594,7 @@ Resources:
       Runtime: nodejs24.x
       Architectures:
         - arm64
+      KmsKeyArn: !GetAtt LambdaEnvironmentVariableEncryptionKey.Arn
       Environment:
         Variables:
           AWS_LAMBDA_EXEC_WRAPPER: !If [DynaTraceEnabled, "/opt/dynatrace", !Ref "AWS::NoValue"]
