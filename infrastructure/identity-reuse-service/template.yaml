@@ -154,6 +154,7 @@ Mappings:
       DynatraceNodeLayerArn: ""
       LogGroupRetentionInDays: 30
       SignOutLink: "https://oidc.dev.account.gov.uk/logout"
+      ProgressSpinnerButtonTimeout: 60000
     "dev":
       TxmaAccountId: "275907361037"
       DynatraceSecretArn: "arn:aws:secretsmanager:eu-west-2:216552277552:secret:DynatraceNonProductionVariables"
@@ -171,6 +172,7 @@ Mappings:
       DynatraceNodeLayerArn: "arn:aws:lambda:eu-west-2:216552277552:layer:Dynatrace_OneAgent_1_329_73_20260123-140641_with_collector_nodejs_arm:1"
       LogGroupRetentionInDays: 30
       SignOutLink: "https://oidc.dev.account.gov.uk/logout"
+      ProgressSpinnerButtonTimeout: 60000
     "build":
       TxmaAccountId: "779873699903"
       DynatraceSecretArn: "arn:aws:secretsmanager:eu-west-2:216552277552:secret:DynatraceNonProductionVariables"
@@ -188,6 +190,7 @@ Mappings:
       DynatraceNodeLayerArn: "arn:aws:lambda:eu-west-2:216552277552:layer:Dynatrace_OneAgent_1_329_73_20260123-140641_with_collector_nodejs_arm:1"
       LogGroupRetentionInDays: 30
       SignOutLink: "https://oidc.build.account.gov.uk/logout"
+      ProgressSpinnerButtonTimeout: 60000
     "staging":
       TxmaAccountId: "178023842775"
       DynatraceSecretArn: "arn:aws:secretsmanager:eu-west-2:216552277552:secret:DynatraceNonProductionVariables"
@@ -205,6 +208,7 @@ Mappings:
       DynatraceNodeLayerArn: "arn:aws:lambda:eu-west-2:216552277552:layer:Dynatrace_OneAgent_1_329_73_20260123-140641_with_collector_nodejs_arm:1"
       LogGroupRetentionInDays: 90
       SignOutLink: "https://oidc.staging.account.gov.uk/logout"
+      ProgressSpinnerButtonTimeout: 60000
     "integration":
       TxmaAccountId: "729485541398"
       DynatraceSecretArn: "arn:aws:secretsmanager:eu-west-2:216552277552:secret:DynatraceNonProductionVariables"
@@ -222,6 +226,7 @@ Mappings:
       DynatraceNodeLayerArn: "arn:aws:lambda:eu-west-2:216552277552:layer:Dynatrace_OneAgent_1_329_73_20260123-140641_with_collector_nodejs_arm:1"
       LogGroupRetentionInDays: 90
       SignOutLink: "https://oidc.integration.account.gov.uk/logout"
+      ProgressSpinnerButtonTimeout: 60000
     "production":
       TxmaAccountId: "451773080033"
       DynatraceSecretArn: "arn:aws:secretsmanager:eu-west-2:216552277552:secret:DynatraceProductionVariables"
@@ -239,6 +244,7 @@ Mappings:
       DynatraceNodeLayerArn: "arn:aws:lambda:eu-west-2:216552277552:layer:Dynatrace_OneAgent_1_329_73_20260123-140641_with_collector_nodejs_arm:1"
       LogGroupRetentionInDays: 180
       SignOutLink: "https://oidc.account.gov.uk/logout"
+      ProgressSpinnerButtonTimeout: 60000
 
 Conditions:
   UseCodeSigning:
@@ -807,6 +813,7 @@ Resources:
           NODE_OPTIONS: "--enable-source-maps"
           POWERTOOLS_LOG_LEVEL: info
           POWERTOOLS_SERVICE_NAME: AppHandler
+          PROGRESS_SPINNER_BUTTON_TIMEOUT: !FindInMap [EnvironmentMap, !Ref Environment, ProgressSpinnerButtonTimeout]
           PUBLIC_API: !GetAtt ReuseIdentityDomain.Value
           OAUTH_INTERNAL_API_URL:
             Fn::ImportValue: !Sub "${OauthInternalStackName}-PrivateApi"
