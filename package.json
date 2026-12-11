@@ -39,9 +39,9 @@
   },
   "description": "Identity Reuse Service",
   "devDependencies": {
-    "@aws-sdk/client-cloudformation": "3.1179.0",
-    "@aws-sdk/client-lambda": "3.1179.0",
-    "@aws-sdk/client-ssm": "3.1179.0",
+    "@aws-sdk/client-cloudformation": "3.1186.0",
+    "@aws-sdk/client-lambda": "3.1186.0",
+    "@aws-sdk/client-ssm": "3.1186.0",
     "@cucumber/cucumber": "13.3.0",
     "@cucumber/pretty-formatter": "4.3.0",
     "@govuk-one-login/ipv-trust-and-reuse-eslint-rules": "1.0.19",
