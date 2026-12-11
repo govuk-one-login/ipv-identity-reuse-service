@@ -5,7 +5,7 @@
 {% extends basePageTemplate %}
 {% set page = page | default("unrecoverable", true) %}
 
-{% block pageTitle %}{{ translations.pages[page].title }}{% endblock %}
+{% block pageTitle %}{{ ["pages." ~ page ~ ".title"] | translate }}{% endblock %}
 
 {% block content %}
   <div class="govuk-grid-row">
@@ -17,29 +17,31 @@
         }) }}
       {% endif %}
 
-      <h1 class="govuk-heading-l">{{ translations.pages[page].header }}</h1>
-      {% if translations.pages[page] and translations.pages[page].content.paragraph1 %}
-        <p class="govuk-body">{{ translations.pages[page].content.paragraph1 }}</p>
+      <h1 class="govuk-heading-l">{{ ["pages." ~ page ~ ".header"] | translate }}</h1>
+      {% if ("pages." ~ page ~ ".content.paragraph1") | hasTranslation %}
+      <p class="govuk-body">{{ ["pages." ~ page ~ ".content.paragraph1"] | translate }}</p>
       {% endif %}
-      <h2 class="govuk-heading-m">{{ translations.pages[page].content.subHeading }}</h2>
-      {% if translations.pages[page] and translations.pages[page].content.paragraph2 %}
-        <p class="govuk-body">{{ translations.pages[page].content.paragraph2 }}</p>
+      <h2 class="govuk-heading-m">{{ ["pages." ~ page ~ ".content.subHeading"] | translate }}</h2>
+      {% if ("pages." ~ page ~ ".content.paragraph2") | hasTranslation %}
+      <p class="govuk-body">{{ ["pages." ~ page ~ ".content.paragraph2"] | translate}}</p>
       {% endif %}
-      {% if translations.pages[page] and translations.pages[page].content.paragraph3 %}
-        <p class="govuk-body">{{ translations.pages[page].content.paragraph3 }}</p>
+      {% if ("pages." ~ page ~ ".content.paragraph3") | hasTranslation %}
+      <p class="govuk-body">{{ ["pages." ~ page ~ ".content.paragraph3"] | translate}}</p>
       {% endif %}
-      {% if translations.pages[page] and translations.pages[page].content.paragraph4 %}
-        <p class="govuk-body">{{ translations.pages[page].content.paragraph4 }}</p>
+      {% if ("pages." ~ page ~ ".content.paragraph4") | hasTranslation %}
+      <p class="govuk-body">{{ ["pages." ~ page ~ ".content.paragraph4"] | translate}}</p>
       {% endif %}
 
       {{ govukButton({
-        "text": translations.pages[page].content.govUkHomepageButtonText,
+        "text": ["pages." ~ page ~ ".content.govUkHomepageButtonText"] | translate,
         "type": "Submit",
-        "href": translations.pages[page].content.govUkHomepageButtonLink
+        "href": ["pages." ~ page ~ ".content.govUkHomepageButtonLink"] | translate
       }) }}
 
       <p class="govuk-body">
-        <a class="govuk-link" href="{{ translations.pages[page].content.oneLoginContactLink }}" target="_blank">{{ translations.pages[page].content.oneLoginContactLinkText }}</a>
+        <a class="govuk-link" href="{{ pages[page].content.oneLoginContactLink }}" target="_blank">
+          {{ ["pages." ~ page ~ ".content.oneLoginContactLinkText"] | translate }}
+        </a>
       </p>
     </div>
   </div>

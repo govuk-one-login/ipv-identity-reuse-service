@@ -1,6 +1,6 @@
 {
   "header": {
-    "ariaLabel": "Navigation menu",
+    "ariaLabel": "GOV.UK One Login menu",
     "signOut": "Sign out",
     "signOutAriaLabel": "Sign out of your account"
   },
@@ -71,16 +71,5 @@
       "header": "Sorry, there is a problem",
       "title": "We cannot confirm your identity right now."
     }
-  },
-  "phaseBanner": {
-    "link": "give your feedback (opens in a new tab)",
-    "tag": "BETA",
-    "text": "This is a new service. Help us improve it and "
-  },
-  "progressButton": {
-    "longWaitingText": "Keep waiting",
-    "noJavascriptMessage": "It can take up to 10 seconds to continue to the next page. After you continue, do not reload or close this page.",
-    "text": "Confirm and continue",
-    "waitingText": "Wait"
   }
 }

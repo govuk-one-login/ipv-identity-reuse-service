@@ -5,19 +5,19 @@
 
 {% extends basePageTemplate %}
 
-{% block pageTitle %}{{ translations.pages.confirmDetails.title }}{% endblock %}
+{% block pageTitle %}{{ pages.confirmDetails.title }}{% endblock %}
 
 {% block content %}
     <div class="govuk-grid-row">
         <div class="govuk-grid-column-two-thirds">
-            <h1 class="govuk-heading-l">{{ translations.pages.confirmDetails.header }}</h1>
+            <h1 class="govuk-heading-l">{{ "pages.confirmDetails.header" | translate }}</h1>
 
-            <p class="govuk-body">{{ translations.pages.confirmDetails.content.paragraph1 }}</p>
+            <p class="govuk-body">{{ "pages.confirmDetails.content.paragraph1" | translate }}</p>
 
             {% set rows = [
                 {
                     key: {
-                        text: translations.pages.confirmDetails.content.userDetailsInformation.fullName
+                        text: "pages.confirmDetails.content.userDetailsInformation.fullName" | translate
                     },
                     value: {
                         text: userDetails.name
@@ -28,7 +28,7 @@
             {% if userDetails.addressDetailHtml %}
                 {% set rows = (rows.push({
                     key: {
-                        text: translations.pages.confirmDetails.content.userDetailsInformation.currentAddress
+                        text: "pages.confirmDetails.content.userDetailsInformation.currentAddress" | translate
                     },
                     value: {
                         html: userDetails.addressDetailHtml
@@ -38,7 +38,7 @@
 
             {% set rows = (rows.push({
                 key: {
-                    text: translations.pages.confirmDetails.content.userDetailsInformation.dateOfBirth
+                    text: "pages.confirmDetails.content.userDetailsInformation.dateOfBirth" | translate
                 },
                 value: {
                     text: userDetails.dateOfBirth | GDSDate
@@ -50,27 +50,48 @@
             }) }}
 
             {% set detailsChangedHtml %}
-                <p class="govuk-body">{{ translations.pages.confirmDetails.content.updateUserDetailsInformation.detailsChangedParagraph1 }}</p>
-                <p class="govuk-body">{{ translations.pages.confirmDetails.content.updateUserDetailsInformation.detailsChangedParagraph2 }}</p>
-                <p class="govuk-body">{{ translations.pages.confirmDetails.content.updateUserDetailsInformation.detailsChangedParagraph3 }}</p>
-                <p class="govuk-body">{{ translations.pages.confirmDetails.content.updateUserDetailsInformation.detailsChangedText }} <button type="submit" form="submitForm" name="action" value="update-details" class="govuk-link govuk-button-as-link">{{ translations.pages.confirmDetails.content.updateUserDetailsInformation.detailsChangedLinkText }}</button>.</p>
+                <p class="govuk-body">
+                    {{ "pages.confirmDetails.content.updateUserDetailsInformation.detailsChangedParagraph1" | translate }}
+                </p>
+                <p class="govuk-body">
+                    {{ "pages.confirmDetails.content.updateUserDetailsInformation.detailsChangedParagraph2" | translate }}
+                </p>
+                <p class="govuk-body">
+                    {{ "pages.confirmDetails.content.updateUserDetailsInformation.detailsChangedParagraph3" | translate }}
+                </p>
+                <p class="govuk-body">
+                    {{ "pages.confirmDetails.content.updateUserDetailsInformation.detailsChangedText" | translate }}
+                    <button type="submit" form="submitForm" name="action" value="update-details"
+                        class="govuk-link govuk-button-as-link">
+                        {{ "pages.confirmDetails.content.updateUserDetailsInformation.detailsChangedLinkText" | translate }}
+                    </button>.
+                </p>
             {% endset %}
 
             {{ govukDetails({
-                summaryText: translations.pages.confirmDetails.content.updateUserDetailsInformation.detailsChangedLabel,
+                summaryText: "pages.confirmDetails.content.updateUserDetailsInformation.detailsChangedLabel" | translate,
                 html: detailsChangedHtml
             }) }}
 
             {% set mistakeInNameHtml %}
-                <p class="govuk-body"><a class="govuk-link" href="{{ translations.pages.confirmDetails.content.updateUserDetailsInformation.oneLoginSupportLinkUrl }}" target="_blank">{{ translations.pages.confirmDetails.content.updateUserDetailsInformation.nameMistakeParagraph1LinkText }}</a> {{ translations.pages.confirmDetails.content.updateUserDetailsInformation.nameMistakeParagraph1 }}</p>
+                <p class="govuk-body">
+                    <a class="govuk-link"
+                        href="{{ pages.confirmDetails.content.updateUserDetailsInformation.oneLoginSupportLinkUrl | translate }}"
+                        target="_blank">
+                        {{ "pages.confirmDetails.content.updateUserDetailsInformation.nameMistakeParagraph1LinkText" | translate }}
+                    </a>
+                    {{ "pages.confirmDetails.content.updateUserDetailsInformation.nameMistakeParagraph1" | translate }}
+                </p>
             {% endset %}
 
             {{ govukDetails({
-                summaryText: translations.pages.confirmDetails.content.updateUserDetailsInformation.nameMistakeHeading,
+                summaryText: "pages.confirmDetails.content.updateUserDetailsInformation.nameMistakeHeading" | translate,
                 html: mistakeInNameHtml
             }) }}
 
-            <p class="govuk-body">{{ translations.pages.confirmDetails.content.paragraph2 }}</p>
+            <p class="govuk-body">
+                {{ "pages.confirmDetails.content.paragraph2" | translate }}
+            </p>
 
             <form id="submitForm" action="/confirm-details" method="post">
                 <input type="hidden" name="_csrf" value="{{csrfToken}}">
@@ -80,7 +101,7 @@
                     name: "action",
                     value: "continue",
                     translations: translations.progressButton,
-                    text: translations.pages.confirmDetails.content.continueButton,
+                    text: "pages.confirmDetails.content.continueButton" | translate,
                     element: "button",
                     errorPage: "/error/unrecoverable",
                     customDevErrorTimeout: customTimeout
