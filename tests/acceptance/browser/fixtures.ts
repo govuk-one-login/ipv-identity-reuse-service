@@ -11,7 +11,11 @@ import { NotFoundErrorPage } from "./pages/not-found.page.js";
 
 const HAR_FILENAME = "network.har";
 
+export type Translation = { en: string; cy: string };
+export type Locale = keyof Translation;
+
 type ReuseJourneyPages = {
+  locale: Locale;
   orchestrationStub: OrchestrationStubPage;
   confirmDetails: ConfirmDetailsPage;
   unrecoverableError: UnrecoverableErrorPage;
@@ -22,6 +26,8 @@ type ReuseJourneyPages = {
 };
 
 export const test = base.extend<ReuseJourneyPages>({
+  locale: ["en", { scope: "test" }],
+
   contextOptions: async ({ contextOptions }, use, testInfo) => {
     const harPath = testInfo.outputPath(HAR_FILENAME);
 
@@ -41,28 +47,28 @@ export const test = base.extend<ReuseJourneyPages>({
     await use(new OrchestrationStubPage(page));
   },
 
-  confirmDetails: async ({ page }, use) => {
-    await use(new ConfirmDetailsPage(page));
+  confirmDetails: async ({ page, locale }, use) => {
+    await use(new ConfirmDetailsPage(page, locale));
   },
 
-  unrecoverableError: async ({ page }, use) => {
-    await use(new UnrecoverableErrorPage(page));
+  unrecoverableError: async ({ page, locale }, use) => {
+    await use(new UnrecoverableErrorPage(page, locale));
   },
 
-  sessionExpiredError: async ({ page }, use) => {
-    await use(new SessionExpiredErrorPage(page));
+  sessionExpiredError: async ({ page, locale }, use) => {
+    await use(new SessionExpiredErrorPage(page, locale));
   },
 
-  notFoundError: async ({ page }, use) => {
-    await use(new NotFoundErrorPage(page));
+  notFoundError: async ({ page, locale }, use) => {
+    await use(new NotFoundErrorPage(page, locale));
   },
 
   identityResponse: async ({ page }, use) => {
     await use(new IdentityResponsePage(page));
   },
 
-  badRequestError: async ({ page }, use) => {
-    await use(new BadRequestErrorPage(page));
+  badRequestError: async ({ page, locale }, use) => {
+    await use(new BadRequestErrorPage(page, locale));
   },
 });
 

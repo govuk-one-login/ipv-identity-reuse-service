@@ -1,26 +1,17 @@
-import type { BrowserContext, Page } from "@playwright/test";
-import { expect, test } from "./fixtures.js";
-import { ConfirmDetailsPage } from "./pages/confirm-details.page.js";
-import type { AuthorizationRequestField, OrchestrationStubPage } from "./pages/orchestration-stub.page.js";
-import { UnrecoverableErrorPage } from "./pages/unrecoverable-error.page.js";
-import { SessionExpiredErrorPage } from "./pages/session-expired-error.page.js";
-import { CallbackPage } from "./pages/callback.page.js";
-import { generateRandomTestUserId } from "../shared/utils/user-subject-id.js";
-import { createStoredIdentityWithVot } from "../shared/helpers/identity-helper.js";
-import { getDidControllerName, getSigningKeyId } from "../shared/utils/ssm-utilities.js";
-import {
-  createAndPostDcmawPassportCredential,
-  createAndPostFraudCheckCredential,
-  createAndPostSecurityCheckCredential,
-} from "../shared/helpers/credential-helpers.js";
-import { sisBaseUrl, sisPrivateApiUrl } from "./support/environment.js";
-import { StoredIdentityClaims } from "../../../src/domain/stored-identity/stored-identity-types.js";
-import { KENNETH_DECERQUEIRA } from "@govuk-one-login/ipv-trust-and-reuse-test-credentials/names";
-import { KENNETH_DECERQUEIRA_BIRTH_DATE } from "@govuk-one-login/ipv-trust-and-reuse-test-credentials/birthdates";
 import { KENNETH_DECERQUERIA_ADDRESS } from "@govuk-one-login/ipv-trust-and-reuse-test-credentials/addresses";
+import { KENNETH_DECERQUEIRA_BIRTH_DATE } from "@govuk-one-login/ipv-trust-and-reuse-test-credentials/birthdates";
+import { KENNETH_DECERQUEIRA } from "@govuk-one-login/ipv-trust-and-reuse-test-credentials/names";
+import type { BrowserContext, Page } from "@playwright/test";
+import { StoredIdentityClaims } from "../../../src/domain/stored-identity/stored-identity-types.js";
+import { expect, test } from "./fixtures.js";
 import { BadRequestErrorPage } from "./pages/bad-request-error.page.js";
-import { NotFoundErrorPage } from "./pages/not-found.page.js";
-import { randomBytes } from "node:crypto";
+import { CallbackPage } from "./pages/callback.page.js";
+import { ConfirmDetailsPage } from "./pages/confirm-details.page.js";
+import type { AuthorizationRequestField } from "./pages/orchestration-stub.page.js";
+import { SessionExpiredErrorPage } from "./pages/session-expired-error.page.js";
+import { UnrecoverableErrorPage } from "./pages/unrecoverable-error.page.js";
+import { sisBaseUrl, sisPrivateApiUrl } from "./support/environment.js";
+import { createTestIdentity, navigateToConfirmDetails } from "./support/utilities.js";
 
 const AN_HOUR = 60 * 60;
 const TEN_MINUTES = 10 * 60;
@@ -70,49 +61,6 @@ const claims: StoredIdentityClaims = {
     birthDate: [KENNETH_DECERQUEIRA_BIRTH_DATE],
   },
   "https://vocab.account.gov.uk/v1/address": [KENNETH_DECERQUERIA_ADDRESS],
-};
-
-const createTestIdentity = async (claims?: StoredIdentityClaims) => {
-  const userId = generateRandomTestUserId();
-  const credentialJwts = [
-    await createAndPostDcmawPassportCredential(userId, new Date()),
-    await createAndPostFraudCheckCredential(userId, new Date()),
-    await createAndPostSecurityCheckCredential(userId, new Date(), ["A01"]),
-  ];
-  await createStoredIdentityWithVot(
-    userId,
-    credentialJwts,
-    "P2",
-    await getDidControllerName(),
-    await getSigningKeyId(),
-    undefined,
-    "P3",
-    claims
-  );
-  return { userId, credentialJwts };
-};
-
-const navigateToConfirmDetails = async (
-  page: Page,
-  orchestrationStub: OrchestrationStubPage,
-  confirmDetails: ConfirmDetailsPage,
-  sisPublicUrl: string,
-  sisPrivateUrl: string,
-  userId: string
-) => {
-  await orchestrationStub.goto();
-  await expect(orchestrationStub.heading).toBeVisible();
-
-  await orchestrationStub.setPublicUrl(sisPublicUrl);
-  await orchestrationStub.setPrivateUrl(sisPrivateUrl);
-  await orchestrationStub.setUserId(userId);
-  await orchestrationStub.uncheckCreateIdentity();
-  await orchestrationStub.continue();
-
-  await expect(confirmDetails.heading).toBeVisible();
-  await expect(page).toHaveURL((url) => {
-    return url.pathname === ConfirmDetailsPage.path;
-  });
 };
 
 const trackSessionExpiredStatus = (page: Page): (() => number | undefined) => {
@@ -452,25 +400,57 @@ test.describe("Authorization workflow", () => {
     });
   });
 
-  test("not found page is displayed if we navigate to the not found page", async ({ page, notFoundError }) => {
-    await page.goto(`${sisPublicUrl}/${NotFoundErrorPage.path}`, { waitUntil: "load" });
-    await expect(notFoundError.heading).toBeVisible();
-    await expect(notFoundError.message).toBeVisible();
+  test("the page can be switched to Welsh", async ({ page, context, orchestrationStub }) => {
+    const { userId } = await createTestIdentity();
+    const confirmDetailsEn = new ConfirmDetailsPage(page, "en");
+    const confirmDetailsCy = new ConfirmDetailsPage(page, "cy");
 
-    await expect(page).toHaveURL((url) => {
-      return url.pathname === NotFoundErrorPage.path;
-    });
+    await navigateToConfirmDetails(page, orchestrationStub, confirmDetailsEn, sisPublicUrl, sisPrivateUrl, userId);
+    await expect(confirmDetailsEn.fullNameValue).toHaveText("KENNETH DECERQUEIRA");
+    await expect(confirmDetailsEn.dateOfBirthValue).toHaveText("8 July 1965");
+    await expect(confirmDetailsEn.addressValue).toContainText("8, HADLEY ROAD");
+    await expect(confirmDetailsEn.signOutLink).toBeVisible();
+    await expect(confirmDetailsCy.fullNameValue).not.toBeVisible();
+    await expect(confirmDetailsCy.dateOfBirthValue).not.toBeVisible();
+    await expect(confirmDetailsCy.addressValue).not.toBeVisible();
+    await expect(confirmDetailsCy.signOutLink).not.toBeVisible();
+    await confirmDetailsEn.welshLangLink.click();
+
+    await expect(confirmDetailsCy.fullNameValue).toHaveText("KENNETH DECERQUEIRA");
+    await expect(confirmDetailsCy.dateOfBirthValue).toHaveText("8 July 1965");
+    await expect(confirmDetailsCy.addressValue).toContainText("8, HADLEY ROAD");
+    await expect(confirmDetailsCy.signOutLink).toBeVisible();
+    await expect(confirmDetailsEn.fullNameValue).not.toBeVisible();
+    await expect(confirmDetailsEn.dateOfBirthValue).not.toBeVisible();
+    await expect(confirmDetailsEn.addressValue).not.toBeVisible();
+    await expect(confirmDetailsEn.signOutLink).not.toBeVisible();
+
+    const cookies = await context.cookies();
+    const lang = cookies.find((cookie) => cookie.name == "lng");
+    expect(lang?.value).toEqual("cy");
   });
 
-  test("not found page is displayed if the resource is not found", async ({ page, notFoundError }) => {
-    const randomResourceName = randomBytes(16).toString("hex");
+  test("the page can be switched from Welsh to English", async ({ page, context, orchestrationStub }) => {
+    const { userId } = await createTestIdentity();
+    const confirmDetailsEn = new ConfirmDetailsPage(page, "en");
+    const confirmDetailsCy = new ConfirmDetailsPage(page, "cy");
+    let cookies, lang;
 
-    await page.goto(`${sisPublicUrl}/${randomResourceName}`, { waitUntil: "load" });
-    await expect(notFoundError.heading).toBeVisible();
-    await expect(notFoundError.message).toBeVisible();
+    await navigateToConfirmDetails(page, orchestrationStub, confirmDetailsEn, sisPublicUrl, sisPrivateUrl, userId);
+    expect(await confirmDetailsEn.heading).toBeVisible();
 
-    await expect(page).toHaveURL((url) => {
-      return url.pathname === NotFoundErrorPage.path;
-    });
+    await confirmDetailsEn.welshLangLink.click();
+    expect(await confirmDetailsCy.heading).toBeVisible();
+
+    cookies = await context.cookies();
+    lang = cookies.find((cookie) => cookie.name == "lng");
+    expect(lang?.value).toEqual("cy");
+
+    await confirmDetailsCy.englishLangLink.click();
+    expect(await confirmDetailsEn.heading).toBeVisible();
+
+    cookies = await context.cookies();
+    lang = cookies.find((cookie) => cookie.name == "lng");
+    expect(lang?.value).toEqual("en");
   });
 });
