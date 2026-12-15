@@ -31,6 +31,7 @@ jobs:
         with:
           all-files: true
           pull-repository: true
+          python-version: "3.14"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
