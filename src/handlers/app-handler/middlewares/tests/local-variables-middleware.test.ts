@@ -11,6 +11,8 @@ describe("setLocalVariablesMiddleware", () => {
     expect(response.locals).toBeDefined();
     expect(response.locals).toEqual({
       cspNonce: expect.stringMatching(/^.{16,}$/s),
+      currentLanguage: "en",
+      currentUrl: new URL("https://example.com/"),
     });
   });
 

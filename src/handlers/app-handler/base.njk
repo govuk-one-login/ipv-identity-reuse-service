@@ -1,7 +1,8 @@
-{% from "@govuk-one-login/frontend-ui/build/components/phase-banner/macro.njk" import frontendUiPhaseBanner %}
 {% from "@govuk-one-login/frontend-ui/build/components/cookie-banner/macro.njk" import frontendUiCookieBanner %}
 {% from "@govuk-one-login/frontend-ui/build/components/footer/macro.njk" import frontendUiFooter %}
 {% from "@govuk-one-login/frontend-ui/build/components/header/macro.njk" import frontendUiHeader %}
+{% from "@govuk-one-login/frontend-ui/build/components/language-select/macro.njk" import frontendUiLanguageSelect %}
+{% from "@govuk-one-login/frontend-ui/build/components/phase-banner/macro.njk" import frontendUiPhaseBanner %}
 
 {% set assetPath = assetPath | default('./assets', true) %}
 {% set baseRoot = baseRoot | default('.', true) %}
@@ -21,7 +22,7 @@
 
 {% block header %}
     {{ frontendUiHeader({
-        translations: translations.header,
+        translations: translations.translation.header,
         signOutLink: signOutLink
     }) }}
 {% endblock %}
@@ -53,22 +54,28 @@
 
 {% block bodyStart %}
     {{ frontendUiCookieBanner({
-        translations: translations.cookieBanner 
+        translations: translations.translation.cookieBanner
     }) }}
 {% endblock %}
 
 {% block beforeContent %}
     {{ frontendUiPhaseBanner({
-        translations: translations.phaseBanner,
+        translations: translations.translation.phaseBanner,
         url: currentUrl,
         contactUrl: 'https://signin.account.gov.uk/contact-us',
         noAppend: false
     }) }}
+    {{ frontendUiLanguageSelect({
+            translations: translations.translation.languageSelect,
+            url: currentUrl,
+            activeLanguage: currentLanguage
+        }) }}
+    <code>{{ translation | dump }}</code>
 {% endblock %}
 
 {% block footer %}
   {{ frontendUiFooter({
-    translations: translations.footer
+    translations: translations.translation.footer
   }) }}
 {% endblock %}
 

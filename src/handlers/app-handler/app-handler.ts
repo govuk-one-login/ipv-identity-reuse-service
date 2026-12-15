@@ -11,24 +11,62 @@ import { handler as getCallbackHandler } from "./get-callback-handler/get-callba
 import { handler as getConfirmDetailsHandler } from "./get-confirm-details-handler/get-confirm-details-handler.js";
 import { handler as getUnrecoverableHandler } from "./get-unrecoverable-error-handler/get-unrecoverable-error-handler.js";
 import { handler as postConfirmDetailsHandler } from "./post-confirm-details-handler/post-confirm-details-handler.js";
-import { helmetConfiguration } from "./helmet.js";
+import { helmetConfiguration as helmetConfig } from "./helmet.js";
 import { setLocalVariablesMiddleware } from "./middlewares/local-variables-middleware.js";
 import { loggerMiddleware } from "./middlewares/logger-middleware.js";
 import { sessionIdMiddleware } from "./middlewares/session-middleware.js";
 import { requireSecureSessionCookie } from "./middlewares/session-secure-cookie-middleware.js";
 import { getSessionCookieSecret } from "../../configuration/configuration.js";
-import * as frontendUi from "@govuk-one-login/frontend-ui";
-import { frontendUiTranslationEn } from "@govuk-one-login/frontend-ui";
-import translations from "../../../locales/en/translation.json" with { type: "json" };
+import {
+  contactUsUrl,
+  addLanguageParam,
+  setBaseTranslations,
+  setFrontendUiTranslations,
+  frontendUiMiddleware,
+} from "@govuk-one-login/frontend-ui";
+import enTranslations from "../../../locales/en/translation.json" with { type: "json" };
+import cyTranslations from "../../../locales/cy/translation.json" with { type: "json" };
+import i18next, { type i18n } from "i18next";
+import { LanguageDetector, handle as i18nextHandle } from "i18next-http-middleware";
+
+interface NunjucksFilterContext {
+  ctx: {
+    i18n: i18n;
+  };
+}
 
 const sessionCookieSecret = await getSessionCookieSecret();
+
+await i18next.use(LanguageDetector).init({
+  fallbackLng: "en",
+  supportedLngs: ["en", "cy"],
+  resources: {
+    en: { translation: enTranslations },
+    cy: { translation: cyTranslations },
+  },
+  detection: {
+    lookupCookie: "lng",
+    lookupQuerystring: "lng",
+    order: ["querystring", "cookie"],
+    caches: ["cookie"],
+    ignoreCase: true,
+    cookieSecure: true,
+    cookieDomain: "account.gov.uk",
+    cookieSameSite: "",
+  },
+});
+
+setBaseTranslations(i18next);
+setFrontendUiTranslations(i18next);
 
 // Configure Express.js
 const app = express()
   .disable("x-powered-by")
   .set("view engine", "njk")
+  .use(i18nextHandle(i18next))
+  .use(frontendUiMiddleware)
   .use(setLocalVariablesMiddleware)
-  .use(helmet(helmetConfiguration))
+  .use(helmet(helmetConfig))
   .use(cookieParser(sessionCookieSecret))
   .use(express.urlencoded({ extended: true }))
   .use(loggerMiddleware)
@@ -45,8 +83,6 @@ const app = express()
   .get("/oauth2/authorize", getAuthorizeHandler)
   .get("/oauth2/callback", requireSecureSessionCookie, getCallbackHandler);
 
-app.locals.translations = { ...frontendUiTranslationEn, ...translations };
-
 // Configure nunjucks
 const govukFrontendDistribution = path.join(path.dirname(require.resolve("govuk-frontend/package.json")), "dist");
 nunjucks
@@ -54,7 +90,8 @@ nunjucks
     [process.env.LAMBDA_TASK_ROOT || "", govukFrontendDistribution, path.join(govukFrontendDistribution, "../..")],
     { express: app }
   )
-  .addGlobal("contactUsUrl", frontendUi.contactUsUrl)
+  .addGlobal("addLanguageParam", addLanguageParam)
+  .addGlobal("contactUsUrl", contactUsUrl)
   .addGlobal("environment", process.env.ENVIRONMENT)
   .addFilter("GDSDate", (dateString: string) => {
     return new Date(dateString).toLocaleDateString("en-GB", {
@@ -62,7 +99,9 @@ nunjucks
       month: "long",
       year: "numeric",
     });
-  });
+  })
+  .addFilter("translate", translateFilter)
+  .addFilter("hasTranslation", hasTranslationFilter);
 
 export const handler = configure({
   app,
@@ -84,3 +123,12 @@ export const handler = configure({
     },
   },
 });
+
+export function translateFilter(this: NunjucksFilterContext, key: string | string[], options: never) {
+  const translate = i18next.getFixedT(this.ctx.i18n.language);
+  return translate(key, options);
+}
+
+export function hasTranslationFilter(this: NunjucksFilterContext, key: string): boolean {
+  return this.ctx.i18n.exists(key);
+}
