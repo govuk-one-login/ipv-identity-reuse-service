@@ -243,13 +243,12 @@ Resources:
     Properties:
       Location:
         ApplicationId: arn:aws:serverlessrepo:eu-west-2:667736788427:applications/di-ipv-cri-oauth-common
-        SemanticVersion: 1.6.0
+        SemanticVersion: 2.0.0
       Parameters:
         AccessTokenIndexWithEventDataIpvIndexName: !Ref AccessTokenIndexWithEventDataIpvIndexName
         AuditEventNamePrefix: !Ref AuditEventNamePrefix
         AuthorizationRequestType: "IPV"
         AuditTxmaStackName: !Ref SharedStackName # TXMA infrastructure lives in the reuse-identity-shared stack
-        CSLSDestinationArn: "none"
         CriIdentifier: !Ref MainCloudWatchMetricNamespace # Used for the metrics namespace and metrics service names only
         CriAudience: !FindInMap [ EnvironmentMap, !Ref Environment, SISAudience ] # Sets the Audience value for the SIS OAuth 2.0 server
         CriVcIssuer: !Ref AuditComponentId # Used for the component ID in audit events only
