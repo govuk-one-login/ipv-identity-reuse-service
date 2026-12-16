@@ -77,7 +77,7 @@ describe("Successful user-identity response", () => {
     expect(getSessionDetails).toHaveBeenCalledWith("session123");
     expect(validateStoredIdentityAndVotByHash).toHaveBeenCalledWith(signedIdentityData, sessionVot, "hash123");
     expect(getStoredIdentityRecordBody).toHaveBeenCalledWith("header1.payload1.signature1");
-    expect(deleteSession).toHaveBeenCalledWith("session123");
+    expect(deleteSession).toHaveBeenCalledWith("session123", "client-session-id");
     expect(response).toStrictEqual({
       statusCode: 200,
       body: JSON.stringify({
@@ -144,7 +144,7 @@ describe("Successful user-identity response", () => {
       const response = await handler(request, {} as Context);
 
       expect(getSessionDetails).toHaveBeenCalledWith("session123");
-      expect(deleteSession).toHaveBeenCalledWith("session123");
+      expect(deleteSession).toHaveBeenCalledWith("session123", "client-session-id");
       expect(validateStoredIdentityAndVotByHash).toHaveBeenCalledWith(signedIdentityData, "P2", "hash123");
       expect(getStoredIdentityRecordBody).toHaveBeenCalledWith("header1.payload1.signature1");
       expect(response).toStrictEqual({
@@ -339,6 +339,7 @@ const mockSessionData = (
 ): void => {
   vi.mocked(getSessionDetails).mockResolvedValue({
     ...(sessionStorageAccessToken ? { storageAccessToken: sessionStorageAccessToken } : {}),
+    clientSessionId: "client-session-id",
     sessionData: {
       storedIdentitySha256: sessionIdentityHash,
       vot: sessionVot as IdentityVectorOfTrust,

@@ -32,6 +32,7 @@ const isStoredIdentityValid = ({
 
 export const handler: RequestHandler = async (request, response) => {
   const sessionId = request.signedCookies.identity_reuse_service_session;
+  let clientSessionId: string | undefined;
 
   if (!sessionId) {
     logger.error("Session ID parameter is missing");
@@ -44,7 +45,9 @@ export const handler: RequestHandler = async (request, response) => {
   }
 
   try {
-    const { storageAccessToken, vtr } = await getSessionDetails(sessionId);
+    const sessionDetails = await getSessionDetails(sessionId);
+    clientSessionId = sessionDetails.clientSessionId;
+    const { storageAccessToken, vtr } = sessionDetails;
     if (!storageAccessToken) {
       logger.error("No storageAccessToken returned from session endpoint");
       return redirectToErrorPageExpress(response);
@@ -58,7 +61,7 @@ export const handler: RequestHandler = async (request, response) => {
     const identityResponse = await getIdentityFromCredentialStore(`Bearer ${storageAccessToken}`);
     if (!identityResponse) {
       logger.error("Record validation failed for existing user");
-      await updateSessionData(sessionId, { errorDescription: "record_unavailable" });
+      await updateSessionData(sessionId, { errorDescription: "record_unavailable" }, clientSessionId);
       return redirectToOauthCallBackExpress(response);
     }
 
@@ -69,13 +72,13 @@ export const handler: RequestHandler = async (request, response) => {
         signatureValid: validationResult.signatureValid,
         isValid: validationResult.isValid,
       });
-      await updateSessionData(sessionId, { errorDescription: "record_unavailable" });
+      await updateSessionData(sessionId, { errorDescription: "record_unavailable" }, clientSessionId);
 
       return redirectToOauthCallBackExpress(response);
     }
 
     const csrfToken = request.csrfToken?.(true) ?? "";
-    if (!(await calculateAndStoreReuseDecision(sessionId, identityResponse, vtr, csrfToken))) {
+    if (!(await calculateAndStoreReuseDecision(sessionId, identityResponse, vtr, csrfToken, clientSessionId))) {
       return redirectToOauthCallBackExpress(response);
     }
 
@@ -98,7 +101,7 @@ export const handler: RequestHandler = async (request, response) => {
       return redirectToSessionExpiredPageExpress(response);
     } else if (error instanceof StoredIdentityValidationError) {
       logger.error("Stored identity record is missing required user details");
-      await updateSessionData(sessionId, { errorDescription: "record_unavailable" });
+      await updateSessionData(sessionId, { errorDescription: "record_unavailable" }, clientSessionId);
 
       return redirectToOauthCallBackExpress(response);
     } else {
@@ -112,7 +115,8 @@ const calculateAndStoreReuseDecision = async (
   sessionId: string,
   identityResponse: EVCSIdentityResponse,
   vtr: IdentityVectorOfTrust[],
-  csrfToken: string
+  csrfToken: string,
+  clientSessionId: string
 ) => {
   const storedIdentityJwt = identityResponse.si.vc;
   const storedIdentityVcJwts: string[] = identityResponse.vcs.map((vcObject) => vcObject.vc);
@@ -132,7 +136,7 @@ const calculateAndStoreReuseDecision = async (
     sessionDataUpdate = { vot: reuseDecision.rawData.vot, storedIdentitySha256: hash, csrfToken };
   }
 
-  await updateSessionData(sessionId, sessionDataUpdate);
+  await updateSessionData(sessionId, sessionDataUpdate, clientSessionId);
 
   return reuseDecision.isReusable;
 };

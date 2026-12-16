@@ -74,7 +74,7 @@ it("should return a 302 status code and redirect with an access_denied error, re
   );
 
   expect(deleteSession).toHaveBeenCalledTimes(1);
-  expect(deleteSession).toHaveBeenCalledWith("abc123");
+  expect(deleteSession).toHaveBeenCalledWith("abc123", "client-session-id");
 });
 
 it("should return a 302 status code and redirect with an access_denied error, record_update_requested error description, and state when /api/authorization API call returns without an authorization code", async () => {
@@ -102,7 +102,7 @@ it("should return a 302 status code and redirect with an access_denied error, re
   );
 
   expect(deleteSession).toHaveBeenCalledTimes(1);
-  expect(deleteSession).toHaveBeenCalledWith("abc123");
+  expect(deleteSession).toHaveBeenCalledWith("abc123", "client-session-id");
 });
 
 it("should log an error and redirect to the SIS error page if the authorization endpoint returns an error for a missing response property", async () => {
@@ -153,7 +153,7 @@ it("should log an error and redirect to the callback if deleteSession throws aft
   );
 
   expect(deleteSession).toHaveBeenCalledTimes(1);
-  expect(deleteSession).toHaveBeenCalledWith("abc123");
+  expect(deleteSession).toHaveBeenCalledWith("abc123", "client-session-id");
   expect(logger.error).toHaveBeenCalledExactlyOnceWith("Error occurred whilst deleting user session", {
     error: "Error",
     errorMessage: "DELETE session/data endpoint returned an error response",

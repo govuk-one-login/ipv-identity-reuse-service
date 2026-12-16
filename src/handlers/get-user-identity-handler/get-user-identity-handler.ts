@@ -26,6 +26,7 @@ type StoredIdentity = {
   calculatedVot: IdentityVectorOfTrust;
   signedCredentials: string[];
   unsignedCredentials: VerifiableCredentialJWT[];
+  clientSessionId: string;
 };
 
 export const handler = async (
@@ -41,7 +42,7 @@ export const handler = async (
       return createServiceErrorResponse("No sessionId found in authorizer context");
     }
 
-    const { storedIdentityRecord, calculatedVot, signedCredentials, unsignedCredentials } =
+    const { storedIdentityRecord, calculatedVot, signedCredentials, unsignedCredentials, clientSessionId } =
       await getStoredIdentity(sessionId);
     const configuration = await getConfiguration();
     const returnCodes = getReturnCodes(unsignedCredentials, configuration);
@@ -55,7 +56,7 @@ export const handler = async (
       ...storedIdentityRecord.claims,
     };
 
-    await deleteSession(sessionId);
+    await deleteSession(sessionId, clientSessionId);
 
     return {
       statusCode: 200,
@@ -71,6 +72,7 @@ const getStoredIdentity = async (sessionId: string): Promise<StoredIdentity> => 
   const evcsAccessToken = session.storageAccessToken;
   const sessionIdentityHash = session.sessionData?.storedIdentitySha256;
   const sessionVot = session.sessionData?.vot;
+  const clientSessionId = session.clientSessionId;
 
   if (!evcsAccessToken) {
     throw new UserIdentityError("Unable to fetch EVCS access token from session");
@@ -96,6 +98,7 @@ const getStoredIdentity = async (sessionId: string): Promise<StoredIdentity> => 
     calculatedVot: sessionVot,
     signedCredentials: signedStoredIdentity.signedCredentials,
     unsignedCredentials: parseVerifiableCredentials(signedStoredIdentity.signedCredentials),
+    clientSessionId,
   };
 };
 

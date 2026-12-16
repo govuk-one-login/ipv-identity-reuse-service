@@ -1,4 +1,4 @@
-import { createAuthCode, updateSessionData } from "../../../api/oauth-internal-api.js";
+import { createAuthCode, getSessionDetails, updateSessionData } from "../../../api/oauth-internal-api.js";
 import {
   redirectToErrorPageExpress,
   redirectToSessionExpiredPageExpress,
@@ -18,11 +18,12 @@ export const handler: RequestHandler = async (request, response) => {
   }
 
   try {
+    const { clientSessionId } = await getSessionDetails(sessionId);
     // eslint-disable-next-line unicorn/prefer-ternary
     if (action === "update-details") {
-      await updateSessionData(sessionId, { errorDescription: "record_update_requested" });
+      await updateSessionData(sessionId, { errorDescription: "record_update_requested" }, clientSessionId);
     } else {
-      await createAuthCode(sessionId);
+      await createAuthCode(sessionId, clientSessionId);
     }
 
     return redirectToOauthCallBackExpress(response);

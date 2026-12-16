@@ -17,7 +17,7 @@ beforeEach(() => {
   vi.mocked(updateSessionData).mockResolvedValue();
   vi.mocked(getSessionDetails).mockResolvedValue({
     subject: "test-subject",
-    clientSessionId: "session-id",
+    clientSessionId: "client-session-id",
   });
 });
 
@@ -72,7 +72,11 @@ it("should set record_update_requested if update-details action received", async
 
   expect(redirectToOauthCallBackExpress).toHaveBeenCalledExactlyOnceWith(response);
 
-  expect(vi.mocked(updateSessionData)).toHaveBeenCalledWith(TEST_SESSION_ID, {
-    errorDescription: "record_update_requested",
-  });
+  expect(vi.mocked(updateSessionData)).toHaveBeenCalledWith(
+    TEST_SESSION_ID,
+    {
+      errorDescription: "record_update_requested",
+    },
+    "client-session-id"
+  );
 });
