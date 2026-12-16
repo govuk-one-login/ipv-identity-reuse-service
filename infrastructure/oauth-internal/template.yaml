@@ -238,6 +238,7 @@ Conditions:
 
 Resources:
   OAuthCommon:
+#     dummy comment to test workflow
     Type: AWS::Serverless::Application
     Condition: IsNotProduction
     Properties:
