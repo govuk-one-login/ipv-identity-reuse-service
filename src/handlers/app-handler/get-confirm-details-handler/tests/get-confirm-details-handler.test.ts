@@ -158,11 +158,15 @@ it("should store the calculated vot and identity hash in the session and render 
   expect(getSessionDetails).toHaveBeenCalledWith("test-session-id");
   expect(getIdentityFromCredentialStore).toHaveBeenCalledWith("Bearer mock-storage-access-token");
   expect(updateSessionData).toHaveBeenCalledTimes(1);
-  expect(updateSessionData).toHaveBeenCalledWith("test-session-id", {
-    storedIdentitySha256: "02d6bdfbfb3bf45077a34e2252816c1ddc906a8947b29d0ba7185381f2c1a794",
-    vot: "P2",
-    csrfToken: "csrf-token-sample",
-  });
+  expect(updateSessionData).toHaveBeenCalledWith(
+    "test-session-id",
+    {
+      storedIdentitySha256: "02d6bdfbfb3bf45077a34e2252816c1ddc906a8947b29d0ba7185381f2c1a794",
+      vot: "P2",
+      csrfToken: "csrf-token-sample",
+    },
+    "client-session-id"
+  );
 
   expect(response.header).toHaveBeenCalledWith("content-type", "text/html");
   expect(response.render).toHaveBeenCalledWith(expect.stringMatching(INDEX_PATH_REGEX), {
@@ -230,7 +234,11 @@ describe("handler record validation", () => {
     vitest.mocked(validateStoredIdentity).mockResolvedValue(verdict as StoredIdentityValidationResult);
     const { request, response, next } = createExpressRequest();
     await handler(request, response, next);
-    expect(updateSessionData).toHaveBeenCalledWith("test-session-id", { errorDescription: "record_unavailable" });
+    expect(updateSessionData).toHaveBeenCalledWith(
+      "test-session-id",
+      { errorDescription: "record_unavailable" },
+      "client-session-id"
+    );
     expect(redirectToOauthCallBackExpress).toHaveBeenCalledWith(response);
   });
 
@@ -257,7 +265,6 @@ describe("handler record validation", () => {
   });
 
   it("redirects to client when EVCS returns a 404", async () => {
-    // eslint-disable-next-line unicorn/no-useless-undefined
     vitest.mocked(getIdentityFromCredentialStore).mockResolvedValue(undefined);
 
     const { request, response, next } = createExpressRequest();
@@ -265,7 +272,11 @@ describe("handler record validation", () => {
 
     expect(validateStoredIdentity).not.toHaveBeenCalled();
     expect(mockRender).not.toHaveBeenCalled();
-    expect(updateSessionData).toHaveBeenCalledWith("test-session-id", { errorDescription: "record_unavailable" });
+    expect(updateSessionData).toHaveBeenCalledWith(
+      "test-session-id",
+      { errorDescription: "record_unavailable" },
+      "client-session-id"
+    );
     expect(redirectToOauthCallBackExpress).toHaveBeenCalledWith(response);
   });
 
@@ -312,7 +323,11 @@ describe("handler record validation", () => {
     await handler(request, response, next);
 
     expect(mockRender).not.toHaveBeenCalled();
-    expect(updateSessionData).toHaveBeenCalledWith("test-session-id", { errorDescription: "record_unavailable" });
+    expect(updateSessionData).toHaveBeenCalledWith(
+      "test-session-id",
+      { errorDescription: "record_unavailable" },
+      "client-session-id"
+    );
     expect(redirectToOauthCallBackExpress).toHaveBeenCalledWith(response);
   });
 });
@@ -334,7 +349,11 @@ describe("reuse decision", () => {
     const { request, response, next } = createExpressRequest();
     await handler(request, response, next);
 
-    expect(updateSessionData).toHaveBeenCalledWith("test-session-id", { errorDescription: "record_unavailable" });
+    expect(updateSessionData).toHaveBeenCalledWith(
+      "test-session-id",
+      { errorDescription: "record_unavailable" },
+      "client-session-id"
+    );
     expect(redirectToOauthCallBackExpress).toHaveBeenCalledWith(response);
   });
 
@@ -357,7 +376,11 @@ describe("reuse decision", () => {
     const { request, response, next } = createExpressRequest();
     await handler(request, response, next);
 
-    expect(updateSessionData).toHaveBeenCalledWith("test-session-id", { errorDescription: "record_unavailable" });
+    expect(updateSessionData).toHaveBeenCalledWith(
+      "test-session-id",
+      { errorDescription: "record_unavailable" },
+      "client-session-id"
+    );
     expect(logger.error).toHaveBeenCalledWith(
       "Error in lambdaHandler event: Error: PATCH session/data endpoint returned an error response"
     );

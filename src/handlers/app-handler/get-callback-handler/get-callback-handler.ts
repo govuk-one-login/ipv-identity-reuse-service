@@ -1,4 +1,4 @@
-import { deleteSession, getAuthorizationCode } from "../../../api/oauth-internal-api.js";
+import { deleteSession, getAuthorizationCode, getSessionDetails } from "../../../api/oauth-internal-api.js";
 import {
   redirectToClientExpress,
   redirectToErrorPageExpress,
@@ -27,7 +27,8 @@ export const handler: RequestHandler = async (request, response) => {
 
     if (code === "access_denied") {
       try {
-        await deleteSession(sessionId);
+        const { clientSessionId } = await getSessionDetails(sessionId);
+        await deleteSession(sessionId, clientSessionId);
       } catch (error) {
         logger.error("Error occurred whilst deleting user session", {
           sessionId,

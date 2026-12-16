@@ -243,7 +243,7 @@ Resources:
     Properties:
       Location:
         ApplicationId: arn:aws:serverlessrepo:eu-west-2:667736788427:applications/di-ipv-cri-oauth-common
-        SemanticVersion: 2.0.0
+        SemanticVersion: 2.1.0
       Parameters:
         AccessTokenIndexWithEventDataIpvIndexName: !Ref AccessTokenIndexWithEventDataIpvIndexName
         AuditEventNamePrefix: !Ref AuditEventNamePrefix

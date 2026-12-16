@@ -62,13 +62,14 @@ export type SessionData = {
 export const CreateSessionError = createErrorClass("CreateSessionError");
 export const CreateAuthorizationCodeError = createErrorClass("CreateAuthorizationCodeError");
 
-export async function createAuthCode(sessionId: string) {
+export async function createAuthCode(sessionId: string, clientSessionId?: string) {
   const oauthInternalApiUrl = process.env.OAUTH_INTERNAL_API_URL;
 
   const responseFromCreateAuthCode = await fetch(`${oauthInternalApiUrl}/api/create-auth-code`, {
     method: "POST",
     headers: {
       "session-id": sessionId,
+      ...(clientSessionId && { "client-session-id": clientSessionId }),
     },
   });
 
@@ -192,7 +193,7 @@ export async function getSessionDetails(sessionId: string): Promise<GetSessionSu
 /**
  * @throws DeleteSessionError
  */
-export async function deleteSession(sessionId: string): Promise<void> {
+export async function deleteSession(sessionId: string, clientSessionId?: string): Promise<void> {
   const oauthInternalApiUrl = getOauthInternalApiUrl();
   const url = `${oauthInternalApiUrl}/api/session`;
 
@@ -200,6 +201,7 @@ export async function deleteSession(sessionId: string): Promise<void> {
     method: "DELETE",
     headers: {
       "session-id": sessionId,
+      ...(clientSessionId && { "client-session-id": clientSessionId }),
     },
     signal: AbortSignal.timeout(getSessionTimeout()),
   });
@@ -213,7 +215,11 @@ export async function deleteSession(sessionId: string): Promise<void> {
  * @throws SessionInvalidError
  * @throws Error
  */
-export async function updateSessionData(sessionId: string, data: Record<string, string | null>): Promise<void> {
+export async function updateSessionData(
+  sessionId: string,
+  data: Record<string, string | null>,
+  clientSessionId?: string
+): Promise<void> {
   const oauthInternalApiUrl = getOauthInternalApiUrl();
   const url = `${oauthInternalApiUrl}/api/session/data`;
 
@@ -221,6 +227,7 @@ export async function updateSessionData(sessionId: string, data: Record<string, 
     method: "PATCH",
     headers: {
       "session-id": sessionId,
+      ...(clientSessionId && { "client-session-id": clientSessionId }),
     },
     body: JSON.stringify(data),
     signal: AbortSignal.timeout(getSessionTimeout()),
