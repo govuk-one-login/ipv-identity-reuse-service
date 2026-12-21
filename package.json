@@ -68,7 +68,7 @@
     "prettier": "3.10.1",
     "ts-node": "10.9.2",
     "tsx": "4.23.13",
-    "typescript": "6.0.3",
+    "typescript": "7.1.2",
     "vitest": "5.1.0"
   },
   "homepage": "https://github.com/govuk-one-login/ipv-identity-reuse-service#readme",
